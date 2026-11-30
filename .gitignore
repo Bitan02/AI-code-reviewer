@@ -12,3 +12,4 @@ build/
 runs/
 benchmark/data/diffs/
 benchmark/data/repos/
+benchmark/data/build/

@@ -62,3 +62,9 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 - **Options:** database/Redis; in-memory only; marker stored in GitHub.
 - **Decision:** in-memory delivery-ID dedupe for the common case + hidden `<!-- reviewbot:v1 head_sha=… -->` marker in each posted review, checked before posting. The sanitizer guarantees model text can never contain `<!--`, so the marker can't be forged by a PR.
 - **Trade-off:** one extra GitHub API call per review to list existing reviews.
+
+## D11. Benchmark case construction — Proposed
+- **Context:** detection must be scored against a known location; false alarms need comparable bug-free diffs.
+- **Options:** all BugsInPy bugs; random sample; filtered, stratified sample.
+- **Decision:** bugs whose fix touches exactly one non-test `.py` file with 1–12 changed lines; round-robin across projects (max 3 each, seed 42). PR = `git diff fixed buggy -- file` (tests excluded so they don't give the bug away). Truth = head-side lines the fix replaced; for a fix that only *added* code, the context lines around the deletion. Clean case per bug: a commit from the ~300 before it, one non-test `.py` file, 1–12 changed lines, real code (not comment-only), no fix-like message, not the bug's file, and no fix-like commit to that file in the next 10 commits.
+- **Trade-off:** small single-file bugs are easier than real multi-file bugs, so detection on this benchmark is an upper bound; "clean" is a heuristic (a clean commit could still contain an undiscovered bug), which is why a human checks samples.
