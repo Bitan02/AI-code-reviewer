@@ -13,6 +13,8 @@ from typing import Any, Protocol
 
 import httpx
 
+from reviewbot.retry import retry_after_from
+
 
 @dataclass(frozen=True)
 class LLMResponse:
@@ -26,10 +28,12 @@ class LLMResponse:
 class LLMError(Exception):
     """A failed LLM call. `retryable` tells the reliability layer whether to try again."""
 
-    def __init__(self, message: str, *, retryable: bool, status: int | None = None) -> None:
+    def __init__(self, message: str, *, retryable: bool, status: int | None = None,
+                 retry_after: float | None = None) -> None:
         super().__init__(message)
         self.retryable = retryable
         self.status = status
+        self.retry_after = retry_after  # seconds the server asked us to wait, if it said
 
 
 class LLMClient(Protocol):
@@ -56,6 +60,7 @@ def _raise_for_status(resp: httpx.Response, provider: str) -> None:
         f"{provider} HTTP {resp.status_code}: {resp.text[:300]}",
         retryable=retryable,
         status=resp.status_code,
+        retry_after=retry_after_from(dict(resp.headers), resp.text),
     )
 
 
