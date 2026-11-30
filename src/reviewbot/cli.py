@@ -26,11 +26,8 @@ from reviewbot.llm.budget import (
     load_price,
     run_cap_usd,
 )
-from reviewbot.llm.client import GeminiClient, GroqClient, LLMClient
-from reviewbot.llm.pacing import NoPacer, Pacer
+from reviewbot.llm.factory import HTTP_TIMEOUT, ConfigError, make_client, make_pacer
 from reviewbot.pipeline.runner import CATEGORIES, Deps, run_review
-
-HTTP_TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)
 
 
 def _source_provider(root: Path | None) -> SourceProvider | None:
@@ -49,29 +46,6 @@ def _source_provider(root: Path | None) -> SourceProvider | None:
             return None
 
     return read
-
-
-def _make_client(spec: str, settings: Settings, http: httpx.AsyncClient) -> LLMClient:
-    provider, _, model = spec.partition(":")
-    if provider == "groq":
-        if settings.groq_api_key is None:
-            sys.exit("GROQ_API_KEY is not set (put it in .env)")
-        return GroqClient(model, settings.groq_api_key.get_secret_value(), http)
-    if provider == "gemini":
-        if settings.gemini_api_key is None:
-            sys.exit("GEMINI_API_KEY is not set (put it in .env)")
-        return GeminiClient(model, settings.gemini_api_key.get_secret_value(), http)
-    sys.exit(f"unknown provider in model spec {spec!r}; use groq:<id> or gemini:<id>")
-
-
-def _make_pacer(provider: str, settings: Settings) -> Pacer:
-    if provider == "groq":
-        return Pacer(tokens_per_minute=settings.reviewbot_groq_tpm,
-                     requests_per_minute=settings.reviewbot_groq_rpm)
-    if provider == "gemini":
-        return Pacer(tokens_per_minute=settings.reviewbot_gemini_tpm,
-                     requests_per_minute=settings.reviewbot_gemini_rpm)
-    return NoPacer()
 
 
 def _dry_run(diff_text: str, cfg: ReviewConfig, settings: Settings, spec: str,
@@ -123,10 +97,14 @@ async def _review(args: argparse.Namespace) -> int:
 
     budget = BudgetTracker(price, cap)
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as http:
-        client = _make_client(spec, settings, http)
+        try:
+            client = make_client(spec, settings, http)
+        except ConfigError as e:
+            print(f"refusing to run: {e}", file=sys.stderr)
+            return 2
         deps = Deps(client=client, budget=budget, source=source,
                     usd_inr=settings.reviewbot_usd_inr_rate,
-                    pacer=_make_pacer(provider, settings))
+                    pacer=make_pacer(provider, settings))
         try:
             result = await run_review(diff_text, deps, config=cfg, pr_title=args.title or "",
                                       pr_body=args.body or "")
