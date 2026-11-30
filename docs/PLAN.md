@@ -1,126 +1,126 @@
 # ReviewBot — Phase 1 Plan
 
-Status: **proposed, waiting for review.** Nothing here is final until it is accepted.
-The final version of each choice moves into `DECISIONS.md`.
+Status: **proposed, waiting for review.** Final choices move into `DECISIONS.md`.
 
-> **About the prices and limits below.** They come from what I knew as of mid-2026. I did
-> **not** check them live in this phase. Before the first paid run we look at the official
-> pricing pages and write the numbers we actually saw into `config/pricing.toml`, with the
-> date. The cost tracker reads prices only from that file, so a wrong price shows up as a
-> one-line fix and never ends up hardcoded in code or the README.
+Prices, limits and licenses below were **checked live on 2026-12-01** (sources at the bottom).
+Prices live in `config/pricing.toml` with source URL and check date; the cost tracker reads
+only that file.
 
 ---
 
 ## 1. Budget: what ₹500 buys
 
-- ₹500 ≈ **US$5.5–5.7** (at roughly ₹88–90 per dollar; the rate goes in config too).
-- **Hard cap in code:** every run gets a budget (for example ₹50 for a benchmark run). Before
-  each LLM call, the tracker adds the worst-case cost of that call (input tokens + the
-  `max_output_tokens` limit) to what the run has already spent. If the total would go over
-  the cap, the run stops cleanly with a warning, saves partial results and never starts the
-  call. A ledger file (`runs/ledger.jsonl`) adds up spending across all runs, so the overall
-  ₹500 limit is enforced too, not just each run's limit.
+- ₹500 ≈ **US$5.6** at ₹89/$ (rate is configurable).
+- **Hard cap in code:** before each LLM call the tracker adds the call's worst-case cost
+  (input tokens + `max_output_tokens`) to what the run has spent; if that would cross the run
+  budget, the call is not made, the run stops with a warning and saves partial results. A
+  ledger (`runs/ledger.jsonl`) sums all runs so the overall ₹500 is enforced too.
+- **Reasoning tokens are billed as output** on every model below, so every call sets an
+  explicit output/reasoning limit. Otherwise a "thinking" model can quietly multiply costs.
 
-**Rough planning estimate (not a metric, just a sanity check that the plan fits):**
-one pipeline review ≈ 5 LLM calls × ~3k input + ~500 output tokens ≈ 15k in / 2.5k out.
-At Flash-class prices (~$0.30 / 1M in, ~$2.50 / 1M out) that is about **$0.01 per review**.
-80 benchmark diffs × 2 reviewer variants + judge calls + reruns comes to about **$2–4**, which
-leaves room for development and the live demo. The ablation "with vs without confidence
-filter" costs **nothing extra**: we save the unfiltered findings and apply the filter
-afterwards, offline.
+**Planning estimate (not a metric):** one pipeline review ≈ 5 calls ≈ 15k input + 2.5k output
+tokens.
 
-## 2. Model choice
-
-| Option | Approx. price (verify) | Free tier | Structured output | Notes |
-|---|---|---|---|---|
-| **Gemini 2.5 Flash** | ~$0.30 in / ~$2.50 out per 1M | Yes, but strict daily request limits (cut in late 2025) | Native JSON-schema `response_schema` | 1M context; good at code |
-| Gemini 2.5 Flash-Lite | ~$0.10 in / ~$0.40 out | Yes | Same | Much cheaper, weaker reasoning |
-| Groq: `gpt-oss-120b` / Llama 3.3 70B | ~$0.15–0.60 in / ~$0.60–0.80 out | Yes, but low tokens-per-minute (a few thousand TPM on big models) | JSON mode; strict schema only on some models | Very fast; open-weight models |
-
-**Proposal:** **Gemini Flash (paid tier, with our hard cap) for reviews and the judge**,
-Flash-Lite as a cheap fallback, all behind one small `LLMClient` interface so switching to
-Groq is a config change.
-
-Why:
-1. **Reliable structured output.** Gemini enforces a JSON schema on the server side, so we
-   send fewer re-asks. We still validate with Pydantic, because we never trust the model.
-2. **Free tiers don't work for benchmarks.** Daily request limits (Gemini) or tokens-per-minute
-   limits (Groq) would make an 80-diff × multi-call run crawl or fail halfway. The paid tier
-   costs a few dollars in total. We **use the free tier during development**, and our retry
-   and backoff code gets tested on real 429 errors for free.
-3. **Free-tier data usage.** On Google's free tier, prompts may be used to improve their
-   products. That is fine for public repos and benchmark data. It is a reason the live App
-   should use the paid tier. (Worth knowing in an interview.)
-4. **Judge = same family, but validated.** Using a different, stronger judge is cleaner but
-   costs more. Instead we **measure** how often the judge agrees with your labels on 20
-   cases (agreement % + Cohen's kappa). If agreement is poor, we upgrade the judge model.
-
-## 3. Benchmark dataset
-
-**Proposal: BugsInPy** (Widyasari et al., *ESEC/FSE 2020*): about 490 real, reproducible bugs
-from 17 popular Python projects (pandas, keras, scrapy, tornado, black, fastapi, youtube-dl,
-luigi, matplotlib, …). Each bug comes with its buggy commit, fixed commit and failing test.
-
-- **Why it fits:** it is citable and peer-reviewed. The bugs are real and the fixes were
-  written by the projects' own developers. Most fixes are small and in one place, which
-  matches the "fix location ± 3 lines" ground truth. And it is Python, so it matches our stack.
-- **How we use it:** for each bug, `diff(fixed → buggy)` = the "PR that introduces the bug".
-  The ground truth is the lines the real fix touched, mapped onto the buggy side of the diff.
-- **Clean diffs:** ordinary commits from the same 17 projects whose size roughly matches the
-  bug diffs. We exclude commits whose message looks like a fix ("fix", "bug", "regression",
-  "revert") and commits whose lines were changed again by a fix soon after. Your 10-sample
-  check catches what the heuristic misses.
-- **License (needs confirming, not confirmed yet):** I believe the BugsInPy repo is under a
-  permissive license, but I have not checked it in this phase. Each project also has its own
-  license (BSD / MIT / Apache / Unlicense). To stay safe, **the repo does not ship the
-  dataset.** It ships a script that downloads it from upstream (pinned commit hashes) and
-  builds the diffs locally. We store only metadata (project, commit SHAs, fix lines) and give
-  credit.
-- **Honest limitations (go in the README):**
-  1. *Contamination:* these bugs and fixes have been public since 2020 and are very likely in
-     the model's training data. Detection rates may be inflated. Mitigation: report this
-     openly, and optionally add a few bugs from after the model's cutoff.
-  2. *Synthetic "PR":* a reversed fix is cleaner than a real bug-introducing commit
-     (finding the real one needs the noisy SZZ algorithm). Our diffs are smaller and more
-     focused than real PRs, so they are a bit easier to review.
-- **Alternative:** SWE-bench Verified (MIT, 500 human-checked tasks). Bigger patches, more
-  feature-like and even more contaminated, so it is a backup option, not the main dataset.
-
-## 4. Hosting
-
-Two ways to deliver, because they cover each other's weak spots:
-
-| | Hugging Face Spaces (Docker) | Render free web service |
+| Model | $/review (est.) | 160 benchmark reviews |
 |---|---|---|
-| Sleep | After ~48 h of no traffic | After ~15 min of no traffic, ~1 min cold start |
-| Cost | Free CPU basic (2 vCPU / 16 GB) | Free, ~750 instance-hours/month |
-| Disk | Not persistent on the free tier | Not persistent on the free tier |
-| Secrets | Space secrets | Env vars |
+| Groq `gpt-oss-120b` ($0.15 / $0.60) | ~$0.004 | ~$0.6 |
+| Gemini 3.5 Flash-Lite ($0.30 / $2.50) | ~$0.011 | ~$1.8 |
+| Gemini 3.8 Flash (now $0.75 / $3.75; **$1.50 / $7.50 from 1 Jan 2027**) | ~$0.021 → ~$0.042 | ~$3.4 → ~$6.7 ❌ |
 
-**Proposal: Hugging Face Spaces (Docker)** for the GitHub App webhook and the web demo page.
-It sleeps far less, which matters when a recruiter clicks a link days later, and it is a
-natural place for an AI portfolio. **Plus a GitHub Action**, which needs no server at all.
+The confidence-filter ablation costs nothing extra (applied offline to saved findings).
 
-Reliability consequences we design for (and get good interview stories from):
-- **GitHub webhooks time out after 10 s.** The handler checks the signature, queues the job
-  and returns `202` right away. The review runs in the background.
-- **Cold start / missed deliveries:** GitHub does not retry failed deliveries on its own. On
-  startup (and on a timer) the App calls GitHub's "list deliveries" API and asks GitHub to
-  resend the ones that failed.
-- **No persistent disk → idempotency through GitHub itself.** Each review posted contains a
-  hidden marker `<!-- reviewbot:v1 head_sha=… -->`. Before posting, we check whether a review
-  with that marker already exists for this commit. We also keep an in-memory cache of
-  `X-GitHub-Delivery` IDs. No database needed, and the check still works after a restart.
+## 2. Model choice — changed after live check
+
+What the live check changed:
+- **Gemini 2.5 Flash (my first proposal) is deprecated.** From today, 2026-12-01, requests to
+  it are silently routed to `gemini-3.5-flash-lite`. That alone is a lesson: **pin exact model
+  IDs and log the model name the API reports back**, or your benchmark numbers can change
+  under you without any code change.
+- Gemini 3.8 Flash doubles in price on 1 Jan 2027, which would put our benchmark near the
+  whole budget.
+- Gemini free tier: Google's page no longer publishes per-model free limits (only in AI
+  Studio); developer reports say ~20 requests/day for 3.8 Flash. Free-tier prompts **are used
+  to improve Google products**; paid-tier prompts are not.
+- Groq `gpt-oss-120b`: $0.15 / $0.60, 131k context, and **strict JSON-schema structured
+  outputs (constrained decoding)** — the model physically cannot produce off-schema JSON.
+  Llama models on Groq only get loose JSON mode and now show "Contact sales" pricing.
+- Groq limits: the rate-limits table shows **30 RPM / 8K TPM / 200K tokens per day** for
+  gpt-oss-120b, while the models page says 250K TPM / 1K RPM. The two official pages
+  disagree; the true numbers for our account are on the Groq console. 8K TPM would throttle a
+  benchmark, so we assume the strict numbers and build rate-limit-aware pacing.
+
+**New proposal:**
+- **Reviewer: Groq `openai/gpt-oss-120b`.** About 3× cheaper than the next option, strict
+  schema enforcement, open-weight (a pinned model nobody can silently swap), and very fast.
+- **Judge: Gemini `gemini-3.5-flash-lite` (paid tier).** A *different model family* from the
+  reviewer, so the judge is less likely to favour explanations written in its own style
+  (self-preference bias). Judge calls are small, so cost is minor. We still validate the
+  judge against your 20 labels (agreement % + Cohen's kappa).
+- **Fallback reviewer:** `gemini-3.5-flash-lite`, behind the same `LLMClient` interface — also
+  useful if Groq's daily token cap blocks a run.
+- Development: free tiers; our retry/backoff code gets exercised on real 429s.
+
+## 3. Benchmark dataset — license problem found
+
+**BugsInPy** (`github.com/soarsmu/BugsInPy`): 17 projects — PySnooper, ansible, black,
+cookiecutter, fastapi, httpie, keras, luigi, matplotlib, pandas, sanic, scrapy, spacy,
+thefuck, tornado, tqdm, youtube-dl. Each bug folder has `bug.info`, `bug_patch.txt`, test
+scripts. The paper is *Widyasari et al., "BugsInPy: A Database of Existing Bugs in Python
+Programs to Enable Controlled Testing and Debugging Studies", ESEC/FSE 2020* (venue/year
+from my knowledge; the repo README shows only the title — we'll cite via DOI in Phase 4).
+
+**License: the repo has no LICENSE file** (checked: 404). No license means "all rights
+reserved" by default, so we must **not copy BugsInPy's files into our repo**.
+
+What we do instead:
+- Use BugsInPy only as an **index**: project name, buggy commit SHA, fixed commit SHA.
+  Commit hashes are facts, not creative work.
+- Our script clones the **upstream projects themselves** (all openly licensed: BSD / MIT /
+  Apache / Unlicense etc.) and computes `diff(fixed → buggy)` from their git history. The
+  ground truth (fix lines) comes from that same upstream diff.
+- The repo stores only our derived metadata (IDs, SHAs, line numbers) plus attribution, never
+  BugsInPy files or upstream code. Diffs are built locally and git-ignored.
+- I'm not a lawyer; this is the conservative reading, and it goes in DECISIONS.md.
+
+Unchanged: clean diffs from the same projects; contamination and "reversed fix is cleaner
+than a real PR" listed as limitations. Backup dataset: SWE-bench Verified (license to be
+checked before use).
+
+## 4. Hosting — changed after live check
+
+- **Hugging Face Spaces is out:** creating a **Docker** (or Gradio CPU) Space now **requires
+  a paid PRO plan**. Free accounts get only static Spaces and 2 ZeroGPU Gradio Spaces —
+  neither can host a webhook server cleanly.
+- **Render free web service is in:** 0.1 CPU / 512 MB RAM, spins down after **15 min** idle,
+  **~1 min** cold start, 750 instance-hours/month, no persistent disk, may restart any time.
+
+The hard problem: **GitHub webhooks time out after 10 s and are never retried
+automatically.** A sleeping Render service takes ~60 s to wake, so the first webhook after
+idle *will* fail.
+
+Design:
+1. Webhook handler: verify signature → queue → return `202` immediately (review runs in
+   background).
+2. **Redelivery sweeper:** a scheduled GitHub Actions workflow (free, every ~10 min) calls
+   GitHub's "list deliveries" API for the App and redelivers failed ones. A failed delivery
+   also wakes Render up, so the redelivery lands on a warm server. Redeliveries keep the same
+   `X-GitHub-Delivery` ID → our dedupe still works.
+3. **Idempotency without a database:** hidden marker `<!-- reviewbot:v1 head_sha=… -->` in
+   each posted review; check for it before posting. Survives restarts and redeploys.
+4. **512 MB RAM** → stream/limit diff sizes, one review at a time on the server (bounded queue).
+5. **GitHub Action** as the second channel: runs in the user's own CI, no server, no cold
+   start. The demo repo can show both.
+
+The web demo page is served by the same Render app (with rate limits and max diff size).
 
 ## 5. Orchestration: hand-written, no framework
 
-An explicit pipeline: `fetch → plan → understand → specialists → aggregate → post`. Each stage
-is a plain function, `(RunState) -> RunState`. `RunState` is a Pydantic model that records
-findings, token usage, timings and **which units failed** for each stage. No LangChain or
-LangGraph: we have six fixed stages, no loops and no tool calls, so a framework would add
-abstraction without adding power, and it would make the "explain every step" goal harder.
-Specialist passes over the units run concurrently with a semaphore (asyncio), so the
-concurrency is something we can see and limit.
+Explicit pipeline `fetch → plan → understand → specialists → aggregate → post`; each stage is
+a function `(RunState) -> RunState`, with `RunState` a Pydantic model that records findings,
+token usage, timings and which units failed. No LangChain/LangGraph: six fixed stages, no
+loops, no tool calls — a framework adds abstraction without adding power. Specialist passes
+run concurrently under an asyncio semaphore **plus a token-per-minute pacer** (needed for
+Groq's TPM limit).
 
 ## 6. Repo structure (proposed)
 
@@ -133,9 +133,10 @@ reviewbot/
 │   │   ├── parse.py         # unified diff → files/hunks with real line numbers
 │   │   └── chunk.py         # plan stage: hunks → review units within token budget
 │   ├── llm/
-│   │   ├── client.py        # LLMClient protocol + Gemini impl + FakeLLM for tests
+│   │   ├── client.py        # LLMClient protocol + Groq + Gemini + FakeLLM for tests
 │   │   ├── structured.py    # call → Pydantic validate → re-ask with error
-│   │   └── budget.py        # token/cost tracking, hard cap, ledger
+│   │   ├── budget.py        # cost tracking from pricing.toml, hard cap, ledger
+│   │   └── pacing.py        # requests/tokens-per-minute limiter
 │   ├── prompts/             # one file per stage; untrusted-data wrapping lives here
 │   ├── pipeline/
 │   │   ├── stages.py        # understand, specialists, aggregate
@@ -143,35 +144,41 @@ reviewbot/
 │   │   └── single_prompt.py # ablation baseline
 │   ├── github/
 │   │   ├── api.py           # fetch PR, post review, retries
-│   │   └── webhook.py       # signature check, delivery dedupe
+│   │   ├── webhook.py       # signature check, delivery dedupe
+│   │   └── redeliver.py     # failed-delivery sweeper (run from a scheduled workflow)
 │   ├── app/                 # FastAPI: webhook + web demo page
 │   ├── cli.py               # `reviewbot review file.diff --out findings.json`
-│   └── logging.py           # structured JSON logs (structlog)
+│   └── logging.py           # structured JSON logs
 ├── benchmark/
-│   ├── build_dataset.py     # BugsInPy → bug diffs + clean diffs
+│   ├── build_dataset.py     # BugsInPy index + upstream git → bug diffs + clean diffs
 │   ├── run.py               # run reviewer variants, save raw findings
 │   ├── judge.py             # LLM judge + judge validation vs human labels
 │   ├── metrics.py           # detection, FP/clean PR, precision, cost, latency
-│   ├── data/                # metadata only (git-ignored diffs)
-│   └── results/             # committed result JSON that the README tables are built from
+│   ├── data/                # our metadata only (diffs git-ignored)
+│   └── results/             # committed result JSON → README tables
 ├── action/action.yml        # reusable GitHub Action
-├── config/pricing.toml      # model prices + source URL + date checked
-├── tests/                   # pytest: parsing, chunking, aggregation, injection, huge diffs
+├── .github/workflows/       # CI tests + redelivery sweeper
+├── config/pricing.toml      # prices + source + date checked
+├── tests/
 ├── docs/                    # PLAN.md, FAILURE_HANDLING.md, WHAT_BROKE.md
 ├── DECISIONS.md
-├── Dockerfile               # for HF Spaces
+├── Dockerfile / render.yaml
 ├── .env.example
-└── pyproject.toml           # uv-managed; ruff + mypy + pytest
+└── pyproject.toml           # uv; ruff + mypy + pytest
 ```
 
-**README numbers rule:** `benchmark/metrics.py` writes `benchmark/results/*.json` and
-`scripts/render_readme_tables.py` builds the tables from those files. No number is typed by
-hand.
+README tables are generated from `benchmark/results/*.json` by a script; no number is typed
+by hand.
 
-## 7. Phase 1 open questions for you
+## Sources (checked 2026-12-01)
 
-1. Model: Gemini Flash (paid, capped) as proposed, or Groq-first?
-2. Hosting: HF Spaces as proposed, or Render?
-3. Should I check the prices, free-tier limits, the BugsInPy license and the host limits live
-   at the start of Phase 2 (web search), and record what I find in `config/pricing.toml` /
-   `DECISIONS.md`?
+- Gemini pricing: https://aistudio.google.com/docs/pricing (redirected from ai.google.dev)
+- Gemini rate limits: https://aistudio.google.com/docs/rate-limits
+- Gemini free-tier report (forum, not official): https://discuss.ai.google.dev/t/gemini-3-8-flash-free-tier-20-rpd-is-too-limited-for-practical-evaluation/180609
+- Groq models & prices: https://console.groq.com/docs/models
+- Groq rate limits: https://console.groq.com/docs/rate-limits
+- Groq structured outputs: https://console.groq.com/docs/structured-outputs
+- BugsInPy: https://github.com/soarsmu/BugsInPy
+- HF Spaces: https://huggingface.co/docs/hub/spaces-overview , https://huggingface.co/docs/hub/spaces-gpus
+- Render free tier: https://render.com/docs/free
+- GitHub webhooks: https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries , https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks

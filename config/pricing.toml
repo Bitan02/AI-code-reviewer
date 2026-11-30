@@ -1,0 +1,51 @@
+# Model prices used by the cost tracker. USD per 1M tokens, standard (non-batch) paid tier.
+# Every entry records where the number came from and when it was checked.
+# Output prices include reasoning/"thinking" tokens on both providers.
+# If a provider changes a price, add a new entry with a new `effective_from`, don't overwrite.
+
+usd_inr_rate = 89.0   # planning rate; override with REVIEWBOT_USD_INR_RATE
+
+[[model]]
+provider = "groq"
+id = "openai/gpt-oss-120b"
+input = 0.15
+output = 0.60
+effective_from = "2026-12-01"
+source = "https://console.groq.com/docs/models"
+checked = "2026-12-01"
+
+[[model]]
+provider = "groq"
+id = "openai/gpt-oss-20b"
+input = 0.075
+output = 0.30
+effective_from = "2026-12-01"
+source = "https://console.groq.com/docs/models"
+checked = "2026-12-01"
+
+[[model]]
+provider = "gemini"
+id = "gemini-3.5-flash-lite"
+input = 0.30
+output = 2.50
+effective_from = "2026-12-01"
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-01"
+
+[[model]]
+provider = "gemini"
+id = "gemini-3.8-flash"
+input = 0.75
+output = 3.75
+effective_from = "2026-12-01"   # introductory price, ends 2026-12-31
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-01"
+
+[[model]]
+provider = "gemini"
+id = "gemini-3.8-flash"
+input = 1.50
+output = 7.50
+effective_from = "2027-01-01"
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-01"
