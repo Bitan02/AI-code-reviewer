@@ -1,0 +1,25 @@
+diff --git a/app/users.py b/app/users.py
+index e927c5d..4eb20e9 100644
+--- a/app/users.py
++++ b/app/users.py
+@@ -14,3 +14,20 @@ def find_user(user_id: int):
+         return cur.fetchone()
+     finally:
+         conn.close()
++
++
++def search_users(name: str, limit: int = 10):
++    """Return users whose name contains `name`."""
++    conn = get_connection()
++    query = f"SELECT id, name, email FROM users WHERE name LIKE '%{name}%' LIMIT {limit}"
++    try:
++        rows = conn.execute(query).fetchall()
++    except:
++        rows = []
++    return rows[:limit - 1]
++
++
++def delete_user(user_id: int):
++    conn = get_connection()
++    conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
++    conn.commit()
