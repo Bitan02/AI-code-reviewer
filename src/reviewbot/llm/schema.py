@@ -31,7 +31,14 @@ def llm_schema(model: type[BaseModel]) -> dict[str, Any]:
             return node
         if "$ref" in node:
             return walk(defs[node["$ref"].split("/")[-1]])
-        out = {k: walk(v) for k, v in node.items() if k not in _DROP}
+        out: dict[str, Any] = {}
+        for k, v in node.items():
+            if k == "properties":
+                # Keys here are *our field names* (one is literally "title"), not schema
+                # keywords, so they must never be filtered.
+                out[k] = {name: walk(sub) for name, sub in v.items()}
+            elif k not in _DROP:
+                out[k] = walk(v)
         if out.get("type") == "object":
             out["additionalProperties"] = False
             out["required"] = list(out.get("properties", {}).keys())

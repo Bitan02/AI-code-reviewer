@@ -87,7 +87,8 @@ def _dry_run(diff_text: str, cfg: ReviewConfig, settings: Settings, spec: str,
 
 async def _review(args: argparse.Namespace) -> int:
     settings = Settings()
-    cfg = ReviewConfig(confidence_threshold=args.threshold, max_comments=args.max_comments)
+    cfg = ReviewConfig(confidence_threshold=args.threshold, max_comments=args.max_comments,
+                       max_concurrency=args.concurrency)
     diff_text = Path(args.diff).read_text(encoding="utf-8", errors="replace")
     source = _source_provider(args.source_root)
     spec = args.model or settings.reviewbot_reviewer_model
@@ -143,7 +144,17 @@ async def _review(args: argparse.Namespace) -> int:
     return 0 if cov.complete else 1
 
 
+def _utf8_console() -> None:
+    # Windows consoles default to cp1252, which can't print "₹" (or non-ASCII code from a
+    # diff). Switch to UTF-8 and never crash on an unprintable character.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _utf8_console()
     parser = argparse.ArgumentParser(prog="reviewbot")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("review", help="review a unified diff file")
@@ -156,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="folder with the NEW version of the code, for extra context lines")
     r.add_argument("--threshold", type=float, default=ReviewConfig().confidence_threshold)
     r.add_argument("--max-comments", type=int, default=ReviewConfig().max_comments)
+    r.add_argument("--concurrency", type=int, default=ReviewConfig().max_concurrency,
+                   help="parallel LLM calls (use 1 on rate-limited free tiers)")
     r.add_argument("--budget-inr", type=float, help="cap for this run (default from env)")
     r.add_argument("--dry-run", action="store_true", help="plan + cost estimate, no LLM")
     r.add_argument("--quiet", action="store_true", help="no JSON logs on stderr")
