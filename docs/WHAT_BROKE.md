@@ -61,3 +61,15 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   security, correctness *and* test-coverage). Word-overlap dedupe misses them because the
   titles differ. Root cause is category drift (the test-coverage pass reports bugs instead
   of missing tests). To be fixed and *measured* on the benchmark, not tuned on 2 examples.
+
+- **2026-12-01 — Dataset build crashed: `KeyError: 'fixed_commit_id'`.** All 43 youtube-dl
+  entries in the BugsInPy index are written `fixed_commit_id ="..."` (space before `=`,
+  CRLF line endings), unlike every other project. **Fix:** parser tolerates whitespace
+  around `=`; entries still missing an ID are logged and skipped instead of crashing the
+  whole build. **Lesson:** "established dataset" doesn't mean "uniform format" — validate
+  inputs per record.
+
+- **2026-12-01 — No clean partner for `bug-cookiecutter-1`.** cookiecutter is small; none of
+  the ~300 earlier commits passed every clean filter. Kept 40 bugs / 39 clean rather than
+  loosening a filter for one case. False-alarm rate is reported *per clean PR*, so the
+  denominators stay honest.
