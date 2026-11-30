@@ -47,3 +47,18 @@ def test_summary_metrics() -> None:
 def test_wilson_interval() -> None:
     lo, hi = wilson(20, 40)
     assert 0.34 < lo < 0.36 and 0.64 < hi < 0.66
+
+
+def test_cohen_kappa() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).parents[1] / "benchmark" / "judge_validation.py"
+    spec = importlib.util.spec_from_file_location("jv", path)
+    assert spec and spec.loader
+    jv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(jv)
+    same = [True, False, True, False]
+    assert jv.cohen_kappa(same, same) == 1.0
+    # Agreement no better than chance -> kappa 0.
+    assert abs(jv.cohen_kappa([True, True, False, False], [True, False, True, False])) < 1e-9

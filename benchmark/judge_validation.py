@@ -1,0 +1,127 @@
+"""Validate the LLM judge against human labels.
+
+    uv run python -I benchmark/judge_validation.py sheet   # make the labeling sheet
+    (fill in benchmark/labels/judge_labels.csv: yes / no per row)
+    uv run python -I benchmark/judge_validation.py score   # agreement + Cohen's kappa
+
+The sheet hides the judge's verdict, so the human labels independently. The sample is
+balanced (up to 10 judged "match" + 10 judged "no match"), otherwise a judge that always says
+"no" could look accurate just because most findings don't match.
+
+Writes benchmark/results/judge_validation.json.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "benchmark" / "data"
+RESULTS = ROOT / "benchmark" / "results"
+LABELS = ROOT / "benchmark" / "labels" / "judge_labels.csv"
+SHEET = DATA / "build" / "JUDGE_LABELING.md"
+SEED = 11
+N_EACH = 10
+
+
+def load_judgments() -> list[dict[str, object]]:
+    path = RESULTS / "judgments.jsonl"
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x]
+
+
+def make_sheet() -> None:
+    rows = load_judgments()
+    rng = random.Random(SEED)
+    yes = [r for r in rows if r["matches"]]
+    no = [r for r in rows if not r["matches"]]
+    rng.shuffle(yes)
+    rng.shuffle(no)
+    k_yes = min(N_EACH, len(yes))
+    k_no = min(20 - k_yes, len(no))
+    sample = yes[:k_yes] + no[:k_no]
+    rng.shuffle(sample)  # don't let order reveal the verdict
+
+    lines = [
+        "# Judge validation: label 20 reviewer comments",
+        "",
+        "For each item, read the developer's real fix and the reviewer's comment. Answer:",
+        "**does the comment identify the actual bug that the fix addresses?**",
+        "(It doesn't need to propose the same fix. Generic advice like 'add tests' or",
+        "'validate input' without naming the defect = no.)",
+        "",
+        f"Write `yes` or `no` in the `label` column of `{LABELS.relative_to(ROOT)}`.",
+        "",
+    ]
+    for i, r in enumerate(sample, start=1):
+        build = DATA / "build" / str(r["case_id"])
+        lines += [
+            "---", "", f"## {i}. `{r['case_id']}` (key `{r['key']}`)", "",
+            "Developer's fix message:", "```text",
+            (build / "message.txt").read_text(encoding="utf-8").strip()[:600], "```", "",
+            "Developer's fix (buggy → fixed):", "```diff",
+            (build / "fix.diff").read_text(encoding="utf-8").strip(), "```", "",
+            f"**Reviewer's comment** (line {r['line']}, {r['category']}):", "",
+            f"> **{r['title']}**", ">",
+            *[f"> {ln}" for ln in str(r["explanation"]).splitlines()], "",
+        ]
+    SHEET.write_text("\n".join(lines), encoding="utf-8")
+    LABELS.parent.mkdir(parents=True, exist_ok=True)
+    with LABELS.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["item", "key", "case_id", "label"])
+        for i, r in enumerate(sample, start=1):
+            w.writerow([i, r["key"], r["case_id"], ""])
+    print(f"sheet: {SHEET}\nlabels to fill: {LABELS}\n"
+          f"sample: {k_yes} judged match, {k_no} judged no match")
+
+
+def cohen_kappa(a: list[bool], b: list[bool]) -> float:
+    n = len(a)
+    observed = sum(x == y for x, y in zip(a, b, strict=True)) / n
+    pa, pb = sum(a) / n, sum(b) / n
+    expected = pa * pb + (1 - pa) * (1 - pb)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
+
+def score() -> int:
+    verdicts = {str(r["key"]): bool(r["matches"]) for r in load_judgments()}
+    with LABELS.open(encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh)]
+    labeled = [r for r in rows if r["label"].strip().lower() in ("yes", "no")]
+    if len(labeled) < len(rows):
+        print(f"{len(rows) - len(labeled)} row(s) not labeled yet", file=sys.stderr)
+    if not labeled:
+        return 1
+    human = [r["label"].strip().lower() == "yes" for r in labeled]
+    judge = [verdicts[r["key"]] for r in labeled]
+    tp = sum(h and j for h, j in zip(human, judge, strict=True))
+    tn = sum(not h and not j for h, j in zip(human, judge, strict=True))
+    fp = sum(j and not h for h, j in zip(human, judge, strict=True))
+    fn = sum(h and not j for h, j in zip(human, judge, strict=True))
+    out = {
+        "n": len(labeled),
+        "agreement": round((tp + tn) / len(labeled), 4),
+        "cohen_kappa": round(cohen_kappa(human, judge), 4),
+        "confusion": {"judge_yes_human_yes": tp, "judge_no_human_no": tn,
+                      "judge_yes_human_no": fp, "judge_no_human_yes": fn},
+        "disagreements": [r["key"] for r, h, j in zip(labeled, human, judge, strict=True)
+                          if h != j],
+    }
+    (RESULTS / "judge_validation.json").write_text(json.dumps(out, indent=2),
+                                                   encoding="utf-8")
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "sheet":
+        make_sheet()
+    elif cmd == "score":
+        raise SystemExit(score())
+    else:
+        print(__doc__)
