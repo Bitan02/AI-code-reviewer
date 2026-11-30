@@ -13,6 +13,7 @@ Prompt-injection defence, layer 1 (more layers come in phase 3):
 
 from __future__ import annotations
 
+import re
 import secrets
 
 UNTRUSTED_RULES = """\
@@ -30,7 +31,13 @@ def new_nonce() -> str:
     return secrets.token_hex(8)
 
 
+_MARKER = re.compile(r"<<<\s*(END_)?UNTRUSTED_DATA", re.IGNORECASE)
+
+
 def wrap_untrusted(label: str, content: str, nonce: str) -> str:
+    # Belt and braces: the attacker can't know the nonce, but we also defuse anything in the
+    # content that even looks like one of our markers.
+    content = _MARKER.sub(lambda m: m.group(0).replace("<<<", "<_<_<"), content)
     return (
         f"<<<UNTRUSTED_DATA {label} id={nonce}>>>\n"
         f"{content}\n"

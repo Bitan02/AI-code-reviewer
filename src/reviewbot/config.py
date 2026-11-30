@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     reviewbot_total_budget_inr: float = 500.0
     reviewbot_usd_inr_rate: float = 89.0
 
+    # Provider rate limits used by the pacer (free tier values; raise them on paid tiers).
+    reviewbot_groq_tpm: int | None = 8000
+    reviewbot_groq_rpm: int | None = 30
+    reviewbot_gemini_tpm: int | None = None
+    reviewbot_gemini_rpm: int | None = None
+
     reviewbot_pricing_path: Path = REPO_ROOT / "config" / "pricing.toml"
     reviewbot_ledger_path: Path = REPO_ROOT / "runs" / "ledger.jsonl"
 
@@ -43,3 +49,9 @@ class ReviewConfig(BaseModel):
     max_concurrency: int = 4
     understand_max_output_tokens: int = 1500
     specialist_max_output_tokens: int = 3000
+    # Reliability
+    max_units: int = 40  # beyond this, units are listed as NOT reviewed (cost guard)
+    call_timeout_s: float = 90.0  # per HTTP attempt
+    run_deadline_s: float = 900.0  # passes not started by then are listed as NOT reviewed
+    max_reasks: int = 1
+    max_attempts: int = 4  # per ask, including the first

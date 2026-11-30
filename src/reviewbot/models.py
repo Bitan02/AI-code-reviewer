@@ -149,6 +149,7 @@ class Finding(FindingDraft):
     id: str
     category: Category
     unit_id: str
+    source: Literal["llm", "rule"] = "llm"  # "rule" = deterministic detector, not the model
 
 
 DropReason = Literal["invalid_location", "duplicate", "low_confidence", "over_cap"]
@@ -197,6 +198,7 @@ class Coverage(BaseModel):
     skipped_files: list[SkippedFile]
     failures: list[Failure]
     intent_from_partial_diff: bool = False
+    injection_suspected: bool = False  # the deterministic detector fired on diff or PR text
 
 
 class ReviewResult(BaseModel):
@@ -211,4 +213,7 @@ class ReviewResult(BaseModel):
     usage: Usage
     cost_inr: float
     duration_ms: int
+    llm_attempts: int = 0  # HTTP attempts incl. retries
+    llm_reasks: int = 0  # re-asks after invalid output
+    pacing_wait_s: float = 0.0  # time spent waiting to stay under rate limits
     settings: dict[str, float | int | str]

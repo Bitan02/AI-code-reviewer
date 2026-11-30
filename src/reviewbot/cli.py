@@ -27,6 +27,7 @@ from reviewbot.llm.budget import (
     run_cap_usd,
 )
 from reviewbot.llm.client import GeminiClient, GroqClient, LLMClient
+from reviewbot.llm.pacing import NoPacer, Pacer
 from reviewbot.pipeline.runner import CATEGORIES, Deps, run_review
 
 HTTP_TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)
@@ -61,6 +62,16 @@ def _make_client(spec: str, settings: Settings, http: httpx.AsyncClient) -> LLMC
             sys.exit("GEMINI_API_KEY is not set (put it in .env)")
         return GeminiClient(model, settings.gemini_api_key.get_secret_value(), http)
     sys.exit(f"unknown provider in model spec {spec!r}; use groq:<id> or gemini:<id>")
+
+
+def _make_pacer(provider: str, settings: Settings) -> Pacer:
+    if provider == "groq":
+        return Pacer(tokens_per_minute=settings.reviewbot_groq_tpm,
+                     requests_per_minute=settings.reviewbot_groq_rpm)
+    if provider == "gemini":
+        return Pacer(tokens_per_minute=settings.reviewbot_gemini_tpm,
+                     requests_per_minute=settings.reviewbot_gemini_rpm)
+    return NoPacer()
 
 
 def _dry_run(diff_text: str, cfg: ReviewConfig, settings: Settings, spec: str,
@@ -114,7 +125,8 @@ async def _review(args: argparse.Namespace) -> int:
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as http:
         client = _make_client(spec, settings, http)
         deps = Deps(client=client, budget=budget, source=source,
-                    usd_inr=settings.reviewbot_usd_inr_rate)
+                    usd_inr=settings.reviewbot_usd_inr_rate,
+                    pacer=_make_pacer(provider, settings))
         try:
             result = await run_review(diff_text, deps, config=cfg, pr_title=args.title or "",
                                       pr_body=args.body or "")
@@ -135,9 +147,14 @@ async def _review(args: argparse.Namespace) -> int:
         f"\n{status}: {len(result.findings)} finding(s) kept, {len(result.dropped)} dropped; "
         f"passes {cov.passes_ok}/{cov.passes_total}; "
         f"{result.usage.input_tokens}+{result.usage.output_tokens} tokens; "
-        f"₹{result.cost_inr:.3f}; {result.duration_ms / 1000:.1f}s",
+        f"₹{result.cost_inr:.3f}; {result.duration_ms / 1000:.1f}s; "
+        f"{result.llm_attempts} attempts, {result.llm_reasks} re-asks, "
+        f"{result.pacing_wait_s:.0f}s waiting for rate limits",
         file=sys.stderr,
     )
+    if cov.injection_suspected:
+        print("  WARNING: possible prompt-injection text found (see security findings)",
+              file=sys.stderr)
     for f in cov.failures:
         print(f"  NOT REVIEWED: {f.stage} {f.unit_id or ''} {f.category or ''} "
               f"{', '.join(f.files)} -> {f.error[:120]}", file=sys.stderr)

@@ -48,7 +48,8 @@ def test_full_run_produces_located_filtered_findings() -> None:
     reasons = {d.finding.line: d.reason for d in result.dropped}
     assert reasons == {500: "invalid_location", 27: "low_confidence"}
     assert result.intent is not None and result.intent.change_type == "feature"
-    assert [s.name for s in result.stages] == ["plan", "understand", "specialists", "aggregate"]
+    assert [s.name for s in result.stages] == ["plan", "guard", "understand",
+                                             "specialists", "aggregate"]
     assert result.usage.calls == 5 and result.usage.cost_usd > 0
 
 
