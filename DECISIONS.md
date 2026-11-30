@@ -44,3 +44,21 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 - **Options:** official SDKs (google-genai, groq), plain httpx.
 - **Decision:** httpx against the REST APIs, one small client per provider behind an `LLMClient` protocol, plus a `FakeLLM` for tests.
 - **Trade-off:** we track API changes ourselves; in exchange there are no hidden retry layers and every request is readable.
+
+## D8. Retries, pacing and re-asks — Proposed
+- **Context:** free-tier rate limits (Groq: 8K tokens/min), transient 5xx, occasional invalid model output.
+- **Options:** retry-only; client-side pacing + retry; queue service.
+- **Decision:** sliding-window pacer (tokens + requests per minute) before every call; retries only for 429/5xx/timeouts/network, waiting max(exponential backoff with jitter, server's Retry-After), giving up if the server asks for more than 60 s; one re-ask with the validation error attached.
+- **Trade-off:** pacing makes reviews slower (~60 s for a small diff on the free tier) but turns 429s from routine into rare.
+
+## D9. Prompt-injection defence in layers — Proposed
+- **Context:** PR content is attacker-controlled and may address the model directly.
+- **Options:** rely on the model's instruction-following; input filtering only; layered.
+- **Decision:** (1) instructions only in the system message, PR content in nonce-delimited untrusted blocks, fake markers defused; (2) deterministic regex detector that adds a confidence-1.0 security finding regardless of what the model says; (3) output sanitizer (no `<!--`, no `@mentions`, length caps); (4) the model has no tools and cannot approve or merge.
+- **Trade-off:** the regex can be evaded by rephrasing and may false-alarm on code that discusses prompts (e.g. an LLM app); it is a tripwire, not the only defence.
+
+## D10. Idempotency without a database — Proposed
+- **Context:** free hosts have no persistent disk; GitHub may deliver a webhook twice.
+- **Options:** database/Redis; in-memory only; marker stored in GitHub.
+- **Decision:** in-memory delivery-ID dedupe for the common case + hidden `<!-- reviewbot:v1 head_sha=… -->` marker in each posted review, checked before posting. The sanitizer guarantees model text can never contain `<!--`, so the marker can't be forged by a PR.
+- **Trade-off:** one extra GitHub API call per review to list existing reviews.

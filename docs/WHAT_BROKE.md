@@ -39,3 +39,25 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   it. The run did *not* crash: it reported `INCOMPLETE` and named the unreviewed pass, which
   is the intended behaviour. **Fix (phase 3):** retry-after-aware backoff and a
   tokens-per-minute pacer.
+
+- **2026-12-01 — Secret scanner flagged an empty `GITHUB_TOKEN=` as a secret.** In the
+  env-file pattern, `\s*` after `=` also matches a newline, so the *next* line
+  (`GITHUB_APP_ID=`) was read as the value. **Fix:** `[ \t]*` instead of `\s*`; regression
+  test with empty values. **Lesson:** `\s` includes `\n` — easy to forget in multiline regex.
+
+- **2026-12-01 — Groq's "try again in 6.2475s." was not understood.** Unit test caught it:
+  the regex `[0-9hms.]+` swallowed the sentence's final period, so parsing failed and we'd
+  have ignored the server's wait time. Groq can also say "860ms", which the first parser
+  would have read as minutes. **Fix:** parse explicit `<number><unit>` pieces, with `ms`
+  tried before `m`.
+
+- **2026-12-01 — Before/after for rate limiting (live, same diff, same model).** Phase 2:
+  `INCOMPLETE`, 3/4 passes, one 429. Phase 3: `COMPLETE`, 4/4 passes, 0 retries; the pacer
+  spent 59 s waiting so no request was ever rejected. One small review now takes ~60 s on
+  Groq's free tier: the cost of the 8K tokens/minute limit.
+
+- **Open issue (not fixed yet) — duplicate findings across specialists.** Live runs show the
+  same bug reported by 2–3 specialists in different words (e.g. SQL injection at line 22 by
+  security, correctness *and* test-coverage). Word-overlap dedupe misses them because the
+  titles differ. Root cause is category drift (the test-coverage pass reports bugs instead
+  of missing tests). To be fixed and *measured* on the benchmark, not tuned on 2 examples.
