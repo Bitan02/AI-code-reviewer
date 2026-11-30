@@ -1,0 +1,45 @@
+"""Settings from environment variables (and a local .env file).
+
+Secrets are SecretStr: printing or logging the settings object shows '**********'.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic import BaseModel, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    # The repo's .env first, then one in the current folder (which wins if both exist).
+    model_config = SettingsConfigDict(env_file=(REPO_ROOT / ".env", ".env"),
+                                      env_file_encoding="utf-8", extra="ignore")
+
+    groq_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+
+    # "provider:model-id". Pinned exact IDs, never "latest" aliases.
+    reviewbot_reviewer_model: str = "groq:openai/gpt-oss-120b"
+
+    reviewbot_run_budget_inr: float = 50.0
+    reviewbot_total_budget_inr: float = 500.0
+    reviewbot_usd_inr_rate: float = 89.0
+
+    reviewbot_pricing_path: Path = REPO_ROOT / "config" / "pricing.toml"
+    reviewbot_ledger_path: Path = REPO_ROOT / "runs" / "ledger.jsonl"
+
+
+class ReviewConfig(BaseModel):
+    """Knobs of the review itself. Recorded in every result so runs are reproducible."""
+
+    unit_token_budget: int = 3000
+    context_lines: int = 5
+    understand_token_budget: int = 6000
+    confidence_threshold: float = 0.6
+    max_comments: int = 15
+    max_concurrency: int = 4
+    understand_max_output_tokens: int = 1500
+    specialist_max_output_tokens: int = 3000
