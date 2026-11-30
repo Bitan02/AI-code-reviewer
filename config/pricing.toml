@@ -3,7 +3,7 @@
 # Output prices include reasoning/"thinking" tokens on both providers.
 # If a provider changes a price, add a new entry with a new `effective_from`, don't overwrite.
 
-usd_inr_rate = 89.0   # planning rate; override with REVIEWBOT_USD_INR_RATE
+# The USD→INR rate is configured via REVIEWBOT_USD_INR_RATE (see .env.example).
 
 [[model]]
 provider = "groq"
