@@ -84,3 +84,12 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   more fix words (break, prevent, handle, properly, closes #N, …); truth lines computed from
   a whitespace-insensitive diff (`git diff -w`). Each failure is now a regression test.
   **Lesson:** a heuristic filter is a hypothesis; read real samples before trusting it.
+
+- **2026-12-01 — Correction to my own reasoning on "hidden fixes".** After the rebuild, two
+  clean samples still read like small fixes. On reflection that is *not* a defect: a clean
+  case only has to not *introduce* a bug, and a correct fix doesn't. What actually broke the
+  first sample was trivial changes (version bumps, docstring-only), which make false alarms
+  artificially easy to avoid. The wider fix-word list stays as a cheap conservative filter,
+  but I stopped tuning on message wording. Remaining known quirk: truth lines can include a
+  purely cosmetic change that isn't whitespace (e.g. `'...'` → `"..."` in thefuck-15);
+  scoring uses ±3 lines, so the effect is small, and it's listed as a limitation.
