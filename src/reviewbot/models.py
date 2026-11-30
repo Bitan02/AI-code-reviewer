@@ -142,6 +142,16 @@ class SpecialistResponse(BaseModel):
     findings: list[FindingDraft]
 
 
+class SingleFinding(FindingDraft):
+    """Baseline reviewer: one prompt for all categories, so the model picks the category."""
+
+    category: Category
+
+
+class SingleResponse(BaseModel):
+    findings: list[SingleFinding]
+
+
 # ---------------------------------------------------------------- results
 
 
@@ -208,6 +218,7 @@ class ReviewResult(BaseModel):
     intent: IntentSummary | None
     findings: list[Finding]
     dropped: list[DroppedFinding]
+    raw_findings: list[Finding] = Field(default_factory=list)  # before aggregation (ablations)
     coverage: Coverage
     stages: list[StageReport]
     usage: Usage

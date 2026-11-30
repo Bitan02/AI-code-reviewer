@@ -42,6 +42,7 @@ from reviewbot.models import (
     ReviewPlan,
     ReviewResult,
     ReviewUnit,
+    SingleResponse,
     SpecialistResponse,
     StageReport,
     Usage,
@@ -50,6 +51,7 @@ from reviewbot.pipeline.aggregate import aggregate
 from reviewbot.pipeline.injection import detect_injection
 from reviewbot.pipeline.sanitize import sanitize_finding
 from reviewbot.prompts import new_nonce
+from reviewbot.prompts import single as single_prompts
 from reviewbot.prompts import specialists as specialist_prompts
 from reviewbot.prompts import understand as understand_prompts
 from reviewbot.retry import RetryPolicy
@@ -160,8 +162,8 @@ async def guard_stage(state: RunState, deps: Deps) -> RunState:
 
 async def understand_stage(state: RunState, deps: Deps) -> RunState:
     assert state.plan is not None
-    if not state.units_to_review:
-        return state
+    if not state.units_to_review or state.config.mode == "single":
+        return state  # the single-prompt baseline has no separate understand step
     overview = "\n".join(
         f"- {f.path} ({f.status}, +{sum(ln.kind == 'add' for h in f.hunks for ln in h.lines)}"
         f"/-{sum(ln.kind == 'del' for h in f.hunks for ln in h.lines)})"
@@ -249,8 +251,57 @@ async def _one_pass(state: RunState, deps: Deps, unit: ReviewUnit, category: Cat
                 ms=int((time.perf_counter() - t0) * 1000))
 
 
+async def _single_pass(state: RunState, deps: Deps, unit: ReviewUnit,
+                       sem: asyncio.Semaphore) -> None:
+    """Ablation baseline: one prompt reviews the unit for every category at once."""
+    async with sem:
+        if state.time_left() <= 0:
+            state.failures.append(Failure(stage="specialists", unit_id=unit.id,
+                                          files=unit.files,
+                                          error="not reviewed: run deadline reached"))
+            return
+        try:
+            r = await asyncio.wait_for(
+                call_structured(
+                    deps.client, deps.budget, SingleResponse,
+                    system=single_prompts.SYSTEM,
+                    user=single_prompts.build_user(unit_text=render_unit(unit),
+                                                   nonce=state.nonce),
+                    max_output_tokens=state.config.specialist_max_output_tokens,
+                    pacer=deps.pacer, policy=_policy(state, deps),
+                    log_ctx={"run_id": state.run_id, "unit": unit.id, "category": "all"},
+                ),
+                timeout=max(1.0, state.time_left()),
+            )
+        except Exception as e:  # noqa: BLE001
+            msg = ("not reviewed: run deadline reached during this pass"
+                   if isinstance(e, TimeoutError) else _short_error(e))
+            state.failures.append(Failure(stage="specialists", unit_id=unit.id,
+                                          files=unit.files, error=msg))
+            log.log("pass_error", run_id=state.run_id, unit=unit.id, category="all",
+                    error=msg)
+            return
+        state.passes_ok += 1
+        _track(state, r)
+        for i, d in enumerate(r.value.findings):
+            state.raw_findings.append(Finding(**d.model_dump(), id=f"{unit.id}-single-{i}",
+                                              unit_id=unit.id))
+        log.log("pass_done", run_id=state.run_id, unit=unit.id, category="all",
+                findings=len(r.value.findings), attempts=r.attempts, reasks=r.reasks,
+                input_tokens=r.usage.input_tokens, output_tokens=r.usage.output_tokens,
+                cost_usd=round(r.usage.cost_usd, 6))
+
+
+def passes_per_unit(config: ReviewConfig) -> int:
+    return 1 if config.mode == "single" else len(CATEGORIES)
+
+
 async def specialists_stage(state: RunState, deps: Deps) -> RunState:
     sem = asyncio.Semaphore(state.config.max_concurrency)
+    if state.config.mode == "single":
+        await asyncio.gather(*(_single_pass(state, deps, u, sem)
+                               for u in state.units_to_review))
+        return state
     await asyncio.gather(*(
         _one_pass(state, deps, unit, cat, sem)
         for unit in state.units_to_review for cat in CATEGORIES
@@ -347,10 +398,11 @@ def _build_result(state: RunState, deps: Deps) -> ReviewResult:
         intent=state.intent,
         findings=state.findings,
         dropped=state.dropped,
+        raw_findings=state.raw_findings,
         coverage=Coverage(
             complete=not state.failures,
             units_total=len(state.plan.units),
-            passes_total=len(state.plan.units) * len(CATEGORIES),
+            passes_total=len(state.plan.units) * passes_per_unit(state.config),
             passes_ok=state.passes_ok,
             skipped_files=state.plan.skipped,
             failures=state.failures,

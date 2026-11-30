@@ -106,3 +106,25 @@ def test_budget_cap_stops_calls_and_says_so() -> None:
     assert fake.calls == []
     assert not result.coverage.complete
     assert all("BudgetExceeded" in f.error for f in result.coverage.failures)
+
+
+def test_single_prompt_baseline_one_call_per_unit() -> None:
+    from reviewbot.config import ReviewConfig
+
+    def single(schema: str, system: str, user: str) -> str:
+        assert schema == "SingleResponse"
+        f = finding(22, "SQL injection")
+        return json.dumps({"findings": [{**f, "category": "security"}]})
+
+    fake = FakeLLM(single)
+    deps = Deps(client=fake, budget=BudgetTracker(Price(1.0, 1.0), cap_usd=1.0))
+    result = asyncio.run(run_review(DIFF, deps, config=ReviewConfig(mode="single")))
+    assert len(fake.calls) == 1  # no understand call, no per-category passes
+    assert result.coverage.complete and result.coverage.passes_total == 1
+    assert [(f.line, f.category.value) for f in result.findings] == [(22, "security")]
+    assert len(result.raw_findings) == 1
+
+
+def test_raw_findings_kept_for_offline_ablation() -> None:
+    result, _ = run(responder)
+    assert len(result.raw_findings) == 4  # includes the low-confidence and invalid ones

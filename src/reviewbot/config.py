@@ -6,6 +6,7 @@ Secrets are SecretStr: printing or logging the settings object shows '**********
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
 
 class ReviewConfig(BaseModel):
     """Knobs of the review itself. Recorded in every result so runs are reproducible."""
+
+    # "multi": understand + 4 specialist passes per unit (the product).
+    # "single": one prompt per unit covering every category (the ablation baseline).
+    mode: Literal["multi", "single"] = "multi"
 
     unit_token_budget: int = 3000
     context_lines: int = 5
