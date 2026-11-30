@@ -79,7 +79,7 @@ def test_failed_pass_is_reported_not_hidden() -> None:
 
 def test_invalid_json_from_model_is_a_recorded_failure() -> None:
     def broken(schema: str, system: str, user: str) -> str:
-        if "missing tests" in system:
+        if "review ONLY for missing tests" in system:
             return '{"findings": [{"file": "app/users.py"}]}'  # missing fields
         return responder(schema, system, user)
 

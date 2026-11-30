@@ -27,16 +27,26 @@ def test_duplicates_keep_most_confident() -> None:
     assert [d.reason for d in dropped] == ["duplicate"]
 
 
-def test_different_categories_same_line_kept_unless_similar() -> None:
+def test_same_line_across_categories_is_one_comment() -> None:
     a = mk(22, cat=Category.SECURITY, title="SQL injection",
+           explanation="user input formatted into SQL query", conf=0.95)
+    b = mk(22, cat=Category.TEST_COVERAGE, title="Potential injection in search",
+           explanation="no test covers malicious names", conf=0.9)
+    kept, dropped = aggregate([a, b], COMMENTABLE, threshold=0.0, max_comments=10)
+    assert [f.category for f in kept] == [Category.SECURITY]
+    assert [d.reason for d in dropped] == ["duplicate"]
+
+
+def test_nearby_lines_different_categories_kept_unless_similar() -> None:
+    a = mk(21, cat=Category.ERROR_HANDLING, title="Connection never closed",
+           explanation="the sqlite connection leaks on every call")
+    b = mk(22, cat=Category.SECURITY, title="SQL injection",
            explanation="user input formatted into SQL query")
-    b = mk(22, cat=Category.ERROR_HANDLING, title="bare except",
-           explanation="swallows all exceptions silently")
-    c = mk(22, cat=Category.CORRECTNESS, title="SQL injection",
+    c = mk(23, cat=Category.CORRECTNESS, title="SQL injection",
            explanation="user input formatted into SQL query string", conf=0.5)
     kept, dropped = aggregate([a, b, c], COMMENTABLE, threshold=0.0, max_comments=10)
-    assert {f.category for f in kept} == {Category.SECURITY, Category.ERROR_HANDLING}
-    assert [d.finding.category for d in dropped] == [Category.CORRECTNESS]
+    assert sorted(f.line for f in kept) == [21, 22]
+    assert [d.finding.line for d in dropped] == [23]
 
 
 def test_threshold_and_cap() -> None:

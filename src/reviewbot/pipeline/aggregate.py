@@ -42,7 +42,12 @@ def _is_duplicate(f: Finding, kept: list[Finding]) -> bool:
     for k in kept:
         if k.file != f.file or abs(k.line - f.line) > NEAR_LINES:
             continue
-        # Same category at (nearly) the same spot, or different categories saying the same.
+        # One comment per line: GitHub shows comments on the same line as one thread, and
+        # live runs showed different specialists describing the same bug in different words
+        # (which word overlap can't catch). The kept one is the most confident.
+        if k.line == f.line:
+            return True
+        # Nearby lines: same category, or different categories saying the same thing.
         if k.category == f.category or _similar(k, f):
             return True
     return False

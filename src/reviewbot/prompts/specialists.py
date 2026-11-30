@@ -54,10 +54,28 @@ How to report:
   good answer; do not invent problems."""
 
 
+SHORT_NAME: dict[Category, str] = {
+    Category.SECURITY: "security",
+    Category.ERROR_HANDLING: "error handling",
+    Category.TEST_COVERAGE: "missing tests",
+    Category.CORRECTNESS: "logic/correctness bugs",
+}
+
+
+def _boundaries(category: Category) -> str:
+    # Added after live runs in phase 3 showed the same bug reported by 2-3 specialists
+    # (e.g. the missing-tests reviewer reporting the SQL injection itself).
+    others = ", ".join(SHORT_NAME[c] for c in Category if c != category)
+    return (
+        f"Stay in your lane: other specialists cover {others}. If you notice a problem that "
+        "belongs to one of those categories, do NOT report it; it is already covered."
+    )
+
+
 def build_system(category: Category) -> str:
     return (
         "You are an expert code reviewer on a team of specialists.\n\n"
-        f"{FOCUS[category]}\n\n{COMMON}\n\n{UNTRUSTED_RULES}\n\n"
+        f"{FOCUS[category]}\n\n{_boundaries(category)}\n\n{COMMON}\n\n{UNTRUSTED_RULES}\n\n"
         "Answer with JSON matching the given schema."
     )
 
