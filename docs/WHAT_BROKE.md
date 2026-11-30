@@ -73,3 +73,14 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   the ~300 earlier commits passed every clean filter. Kept 40 bugs / 39 clean rather than
   loosening a filter for one case. False-alarm rate is reported *per clean PR*, so the
   denominators stay honest.
+
+- **2026-12-01 — First sample check: 4 of 5 "clean" diffs were too easy or hidden fixes.**
+  Found by reading the 10-sample sheet before handing it over. One docstring-only change
+  (my regex treated `#` comments but not docstring text as non-code), two `__version__`
+  release bumps, and one commit whose message said "so it won't break when there is space"
+  — a fix my keyword list missed. On the bug side, one fix also re-indented a string, so
+  whitespace-only lines counted as "truth". **Fix:** compare Python syntax trees with
+  docstrings removed (comments never reach the AST); reject release/version-bump commits;
+  more fix words (break, prevent, handle, properly, closes #N, …); truth lines computed from
+  a whitespace-insensitive diff (`git diff -w`). Each failure is now a regression test.
+  **Lesson:** a heuristic filter is a hypothesis; read real samples before trusting it.

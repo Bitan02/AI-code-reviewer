@@ -12,7 +12,9 @@ Terminology for a benchmark case = one "pull request" the reviewer sees:
 
 from __future__ import annotations
 
+import ast
 import re
+import warnings
 from typing import Literal
 
 from pydantic import BaseModel
@@ -41,9 +43,18 @@ TEST_PATH = re.compile(r"(^|/)(tests?|testing)(/|$)|(^|/)test_[^/]*\.py$|_test\.
 
 FIX_LIKE = re.compile(
     r"\b(fix(e[sd]|ing)?|bugs?|errors?|issues?|regress\w*|revert\w*|crash\w*|broken|wrong|"
-    r"incorrect|hotfix|typos?|patch(ed)?|fail\w*|mistake|oops|workaround)\b",
+    r"incorrect|hotfix|typos?|patch(ed)?|fail\w*|mistake|oops|workaround|"
+    # added after the first sample check: "so it won't break when ..." was a hidden fix
+    r"break\w*|broke|prevent\w*|avoid\w*|handl\w*|properly|correct(ly|ion|s|ed)?|"
+    r"should|closes?\s+#\d+|resolves?\s+#\d+)\b",
     re.IGNORECASE,
 )
+
+# Release / version-bump commits: real code, but nobody reviews them for bugs.
+RELEASE_LIKE = re.compile(r"\b(release[sd]?|bump(ed|s)?|version)\b|:bookmark:|^v?\d+\.\d+",
+                          re.IGNORECASE | re.MULTILINE)
+VERSION_LINE = re.compile(
+    r"^\s*(__version__|__version_info__|VERSION|version|version_info)\s*=", re.IGNORECASE)
 
 MIN_CHANGED, MAX_CHANGED = 1, 12
 
@@ -54,6 +65,44 @@ def is_source_py(path: str) -> bool:
 
 def looks_like_fix(message: str) -> bool:
     return bool(FIX_LIKE.search(message))
+
+
+def looks_like_release(message: str, diff_text: str) -> bool:
+    """A release commit, or a diff whose only code changes are version assignments."""
+    if RELEASE_LIKE.search(message):
+        return True
+    changed = [ln.content for f in parse_diff(diff_text) for h in f.hunks for ln in h.lines
+               if ln.kind != "context" and ln.content.strip()]
+    return bool(changed) and all(VERSION_LINE.match(c) for c in changed)
+
+
+def _strip_docstrings(tree: ast.AST) -> ast.AST:
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            body = node.body
+            if (body and isinstance(body[0], ast.Expr)
+                    and isinstance(body[0].value, ast.Constant)
+                    and isinstance(body[0].value.value, str)):
+                node.body = body[1:] or [ast.Pass()]
+    return tree
+
+
+def code_changed(before: str, after: str) -> bool | None:
+    """Does the *code* differ, ignoring comments, docstrings and formatting?
+
+    Uses Python's own parser: comments never reach the syntax tree, and we drop docstrings,
+    so a docstring- or comment-only commit compares equal. `ast.parse` only parses; it never
+    runs the code. Returns None if either version doesn't parse (e.g. Python 2 syntax): the
+    caller then rejects the candidate, the conservative choice.
+    """
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            a = _strip_docstrings(ast.parse(before))
+            b = _strip_docstrings(ast.parse(after))
+    except (SyntaxError, ValueError):
+        return None
+    return ast.dump(a, include_attributes=False) != ast.dump(b, include_attributes=False)
 
 
 def count_changed(diff_text: str) -> int:

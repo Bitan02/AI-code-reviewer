@@ -32,12 +32,14 @@ from reviewbot.bench.dataset import (
     MAX_CHANGED,
     MIN_CHANGED,
     BenchCase,
+    code_changed,
     count_changed,
-    has_code_change,
     is_source_py,
     looks_like_fix,
+    looks_like_release,
     truth_lines,
 )
+from reviewbot.diff.parse import parse_diff
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "benchmark" / "data"
@@ -157,10 +159,17 @@ def build_bug(bug: dict[str, str]) -> BenchCase | None:
         log(f"  skip {bug['project']}-{bug['id']}: empty diff")
         return None
     changed = count_changed(pr)
-    truth = truth_lines(pr)
+    # Truth from a whitespace-insensitive diff: if the fix also re-indented lines, those
+    # cosmetic lines are not where the bug is. Line numbers still refer to the buggy file.
+    pr_no_ws = git(repo, "diff", "--no-color", "--no-ext-diff", "-U3", "-w",
+                   bug["fixed"], bug["buggy"], "--", path)
+    truth = truth_lines(pr_no_ws)
     if not truth or not MIN_CHANGED <= changed <= MAX_CHANGED:
         log(f"  skip {bug['project']}-{bug['id']}: changed={changed} truth={truth}")
         return None
+    commentable = {n for f in parse_diff(pr) for n in f.commentable_lines()}
+    if not set(truth) <= commentable:
+        log(f"  note {bug['project']}-{bug['id']}: truth {truth} partly outside visible diff")
     parent = git(repo, "rev-parse", f"{bug['fixed']}^", check=False).strip()
     case = BenchCase(
         id=f"bug-{bug['project']}-{bug['id']}", kind="bug", project=bug["project"],
@@ -202,9 +211,15 @@ def build_clean(bug_case: BenchCase, used: set[str], rng: random.Random) -> Benc
         path = src[0]
         pr = file_diff(repo, f"{sha}^", sha, path)
         changed = count_changed(pr)
-        if not MIN_CHANGED <= changed <= MAX_CHANGED or not has_code_change(pr):
+        if not MIN_CHANGED <= changed <= MAX_CHANGED:
             continue
         if "new file mode" in pr or "deleted file mode" in pr:
+            continue
+        if looks_like_release(message, pr):
+            continue
+        before = git(repo, "show", f"{sha}^:{path}", check=False)
+        after = git(repo, "show", f"{sha}:{path}", check=False)
+        if code_changed(before, after) is not True:  # False = cosmetic; None = unparsable
             continue
         later = git(repo, "log", "--format=%s", "--reverse", f"{sha}..{bug_case.head_sha}",
                     "--", path).splitlines()[:LATER_FIX_WINDOW]
