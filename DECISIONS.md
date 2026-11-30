@@ -7,7 +7,7 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 - **Context:** ₹500 (~$5.6) total LLM budget; need reliable structured output; ~80 diffs × several variants. Gemini 2.5 Flash (first proposal) was deprecated and silently rerouted to 3.5 Flash-Lite on 2026-12-01; Gemini 3.8 Flash doubles in price on 2027-01-01.
 - **Options:** Groq gpt-oss-120b ($0.15/$0.60, strict JSON schema), Gemini 3.5 Flash-Lite ($0.30/$2.50), Gemini 3.8 Flash ($0.75/$3.75 → $1.50/$7.50).
 - **Decision:** reviewer = Groq `openai/gpt-oss-120b`; judge = `gemini-3.5-flash-lite` (different family); Flash-Lite also the fallback reviewer. Exact model IDs pinned and the served model name logged.
-- **Trade-off:** Groq's per-minute/per-day token limits (official pages disagree: 8K vs 250K TPM) need pacing; two providers means two clients to maintain.
+- **Trade-off:** Groq's free tier allows 8,000 tokens/minute (confirmed by a real 429 on 2026-12-01; the docs disagreed), so calls must be paced; two providers means two clients to maintain.
 
 ## D2. Benchmark dataset — Proposed (revised after live check)
 - **Context:** need real, citable bugs with known fix locations, plus clean diffs. BugsInPy has no LICENSE file.
@@ -26,3 +26,21 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 - **Options:** LangGraph/LangChain, hand-written pipeline.
 - **Decision:** hand-written state machine over a Pydantic `RunState`, with an asyncio semaphore and token pacer.
 - **Trade-off:** we write retries/concurrency ourselves in exchange for full transparency.
+
+## D5. Chunking (review units) — Proposed
+- **Context:** large diffs must be reviewed in pieces, never silently truncated; each LLM call should stay small and cheap.
+- **Options:** one call per file; one call per hunk; greedy packing up to a token budget.
+- **Decision:** pack whole files greedily into units of ~3,000 estimated tokens; split oversized files at hunk boundaries and oversized hunks into line windows overlapping by 5 lines. Binary/deleted files are listed as "not reviewed". A test asserts every added line lands in some unit.
+- **Trade-off:** a bug whose two halves sit in different units may be missed (the "understand" summary partly compensates); token counts are estimated at 3 chars/token, which over-estimates on purpose.
+
+## D6. Line numbers printed next to the code — Proposed
+- **Context:** every finding must point at an exact line; models are poor at deriving line numbers from `@@` headers.
+- **Options:** send the raw diff and trust the model; send numbered lines.
+- **Decision:** render each diff line with its new-file line number; removed lines get none; extra context lines are marked `~` and are not commentable. The aggregator then drops any finding whose line isn't in the diff.
+- **Trade-off:** ~10% more input tokens per call.
+
+## D7. Plain HTTP instead of vendor SDKs — Proposed
+- **Context:** retries and timeouts are part of our reliability design.
+- **Options:** official SDKs (google-genai, groq), plain httpx.
+- **Decision:** httpx against the REST APIs, one small client per provider behind an `LLMClient` protocol, plus a `FakeLLM` for tests.
+- **Trade-off:** we track API changes ourselves; in exchange there are no hidden retry layers and every request is readable.
