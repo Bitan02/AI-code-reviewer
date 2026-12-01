@@ -174,7 +174,7 @@ def test_summary_marks_incomplete_and_sanitizes_model_text(tmp_path: Path) -> No
     assert "Incomplete review" in body
     assert "@admin" not in body  # mention broken with a zero-width space
     assert not already_reviewed("b" * 40, [body])  # model text can't forge our marker
-    assert already_reviewed(SHA, [body])
+    assert not already_reviewed(SHA, [body])  # incomplete reviews never block a retry
 
 
 def test_comment_body_says_where_the_finding_came_from(tmp_path: Path) -> None:
@@ -199,3 +199,32 @@ def test_app_jwt_is_rs256_and_short_lived() -> None:
 def test_private_key_from_env_accepts_escaped_newlines(tmp_path: Path, pem_env: str) -> None:
     s = settings(tmp_path, github_app_private_key=pem_env)
     assert s.app_private_key() == "-----BEGIN KEY-----\nabc\n-----END KEY-----"
+
+
+def test_missing_api_key_refuses_before_touching_github(tmp_path: Path) -> None:
+    """Regression: an Action without the secret passes GROQ_API_KEY="" (an empty string)."""
+    fake = FakeGitHub()
+    calls: list[str] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(req.url.path)
+        return fake.handler(req)
+
+    async def go():  # type: ignore[no-untyped-def]
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            gh = GitHubClient(token="t", http=http)
+            return await review_pull_request(gh, "o", "r", 7, http=http,
+                                             settings=settings(tmp_path, groq_api_key=""))
+    out = asyncio.run(go())
+    assert out.status == "refused" and "GROQ_API_KEY" in out.detail
+    assert calls == [] and fake.posted == []
+
+
+def test_incomplete_review_is_retried_on_next_run(tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    partial = summary_body(review(FakeGitHub(), tmp_path, post=False).result.model_copy(  # type: ignore[union-attr]
+        update={"coverage": review(FakeGitHub(), tmp_path, post=False).result.coverage  # type: ignore[union-attr]
+                .model_copy(update={"complete": False})}), head_sha=SHA)
+    fake.reviews.append(partial)
+    out = review(fake, tmp_path)
+    assert out.status == "posted" and len(fake.posted) == 1

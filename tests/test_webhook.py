@@ -48,3 +48,10 @@ def test_review_marker_round_trip() -> None:
     assert not already_reviewed("fedcba9", [body])
     with pytest.raises(ValueError):
         review_marker("not-a-sha -->")
+
+
+def test_only_complete_reviews_count() -> None:
+    sha = "abcdef1"
+    assert not already_reviewed(sha, [review_marker(sha, complete=False)])
+    # v1 markers were posted even for incomplete runs, so they no longer count.
+    assert not already_reviewed(sha, [f"<!-- reviewbot:v1 head_sha={sha} -->"])

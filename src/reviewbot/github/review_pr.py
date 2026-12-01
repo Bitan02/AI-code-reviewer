@@ -34,7 +34,7 @@ from reviewbot.llm.budget import (
     run_cap_usd,
 )
 from reviewbot.llm.client import LLMClient
-from reviewbot.llm.factory import make_client, make_pacer
+from reviewbot.llm.factory import ConfigError, make_client, make_pacer
 from reviewbot.llm.pacing import Pacer
 from reviewbot.models import ReviewResult
 from reviewbot.pipeline.runner import Deps, run_review
@@ -117,6 +117,13 @@ async def review_pull_request(
     on_result: Callable[[ReviewResult], None] | None = None,
 ) -> Outcome:
     where = f"{owner}/{repo}#{number}"
+    try:
+        client = llm or make_client(settings.reviewbot_reviewer_model, settings, http)
+    except ConfigError as e:
+        # e.g. no API key: refuse up front and post nothing (a review that reviewed
+        # nothing would only be noise).
+        log.log("review_refused", pr=where, reason=str(e))
+        return Outcome("refused", str(e))
     pr = await gh.get_pull(owner, repo, number)
     if pr.state != "open":
         return Outcome("skipped", f"{where} is {pr.state}")
@@ -147,7 +154,6 @@ async def review_pull_request(
         return Outcome("refused", str(e))
 
     budget = BudgetTracker(price, cap)
-    client = llm or make_client(spec, settings, http)
     deps = Deps(client=client, budget=budget, source=sources.get,
                 usd_inr=settings.reviewbot_usd_inr_rate,
                 pacer=pacer or make_pacer(provider, settings))

@@ -23,8 +23,12 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 
-MARKER_VERSION = "v1"
-_MARKER_RE = re.compile(r"<!-- reviewbot:v1 head_sha=([0-9a-f]{7,64}) -->")
+MARKER_VERSION = "v2"
+# v2 adds the review's status. Only a *complete* review marks a commit as done, so an
+# incomplete one (rate limit, missing key, outage) never blocks a later retry.
+# v1 markers (no status) are ignored on purpose: they were posted even for incomplete runs.
+_MARKER_RE = re.compile(
+    r"<!-- reviewbot:v2 head_sha=([0-9a-f]{7,64}) status=(complete|partial) -->")
 
 
 def sign(secret: str, body: bytes) -> str:
@@ -62,17 +66,18 @@ class DeliveryDeduper:
         return True
 
 
-def review_marker(head_sha: str) -> str:
+def review_marker(head_sha: str, *, complete: bool = True) -> str:
     if not re.fullmatch(r"[0-9a-f]{7,64}", head_sha):
         raise ValueError("head_sha must be a hex commit SHA")
-    return f"<!-- reviewbot:{MARKER_VERSION} head_sha={head_sha} -->"
+    status = "complete" if complete else "partial"
+    return f"<!-- reviewbot:{MARKER_VERSION} head_sha={head_sha} status={status} -->"
 
 
 def already_reviewed(head_sha: str, existing_bodies: list[str]) -> bool:
-    """Did we already post a review for this exact commit?
+    """Did we already post a *complete* review for this exact commit?
 
     Model output is sanitized so it can never contain "<!--" (see sanitize.py), so only
     ReviewBot itself can produce a valid marker in a review body.
     """
-    return any(m.group(1) == head_sha for body in existing_bodies
+    return any(m.group(1) == head_sha and m.group(2) == "complete" for body in existing_bodies
                for m in _MARKER_RE.finditer(body))

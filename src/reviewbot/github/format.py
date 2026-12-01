@@ -62,7 +62,7 @@ def summary_body(result: ReviewResult, *, head_sha: str, inline_ok: bool = True,
     cov = result.coverage
     unreviewed_files = unreviewed_files or []
     complete = cov.complete and not unreviewed_files
-    out: list[str] = [review_marker(head_sha), "## ReviewBot review", ""]
+    out: list[str] = [review_marker(head_sha, complete=complete), "## ReviewBot review", ""]
 
     if complete:
         out.append(f"✅ **Complete** — all {cov.passes_total} review passes over "

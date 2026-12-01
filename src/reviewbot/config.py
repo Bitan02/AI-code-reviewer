@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +50,15 @@ class Settings(BaseSettings):
     # install a public App; without this list strangers could spend our LLM quota.
     reviewbot_allowed_owners: str = ""
     reviewbot_review_drafts: bool = False
+
+    @field_validator("groq_api_key", "gemini_api_key", "github_token",
+                     "github_app_private_key", "github_webhook_secret", mode="before")
+    @classmethod
+    def _empty_is_unset(cls, v: object) -> object:
+        """An empty env var means "not set". A GitHub Action passes an empty string for a
+        secret that doesn't exist; treating it as a key gave 2 minutes of retried
+        "network errors" instead of one clear message."""
+        return None if isinstance(v, str) and not v.strip() else v
 
     def allowed_owners(self) -> set[str]:
         return {o.strip().lower() for o in self.reviewbot_allowed_owners.split(",")
