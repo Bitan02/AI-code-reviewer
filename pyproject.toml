@@ -37,6 +37,8 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# The demo app is a separate project with deliberately planted bugs.
+extend-exclude = ["demo/base", "demo/pr"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
