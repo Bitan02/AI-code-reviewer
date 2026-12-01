@@ -62,7 +62,16 @@ def main() -> int:
             left = missing_or_incomplete()
             if left == 0:
                 say("all cases complete; running judge + metrics")
-                return run("benchmark/evaluate.py")
+                code = run("benchmark/evaluate.py")
+                if code != 0:
+                    return code
+                for step in (["benchmark/failure_analysis.py"],
+                             ["benchmark/judge_validation.py", "sheet"],
+                             ["scripts/publish_results.py"]):
+                    run(*step)
+                say("done: label benchmark/labels/judge_labels.csv, then run "
+                    "judge_validation.py score and publish_results.py")
+                return 0
             say(f"{left} case result(s) still incomplete (e.g. network errors); retrying")
         elif codes[-1] != EXIT_DAILY_LIMIT:
             say(f"stopping: unexpected exit code {codes[-1]} (not the daily limit)")

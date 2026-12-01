@@ -121,3 +121,23 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
 - **2026-12-01 — Groq free tier daily cap stopped the benchmark half way.** ~200K tokens per
   rolling 24 h; a multi-stage review uses ~7.3K tokens. The runner stopped cleanly (exit 4)
   without saving the interrupted case; 40/80 multi-stage cases done.
+
+- **2026-12-01 — The background benchmark loop died with the editor session.** The loop had
+  been started from the assistant's session; when that session restarted, the process was
+  killed. It was restarted from a normal terminal. **Lesson:** day-long jobs belong in a
+  terminal you own; resumability (all progress on disk) made it a non-event.
+
+- **2026-12-01 — Building phase 6 while the benchmark was still running.** The package is
+  installed in editable mode, so any change to the pipeline would silently change the
+  reviewer for the remaining benchmark cases and mix two versions in one result table.
+  **Rule followed:** phase 6/7 only added new modules (GitHub client, server, formatting);
+  the pipeline modules got docstring edits only.
+
+- **2026-12-01 — "Publish only final numbers" vs CI.** The first version of
+  `publish_results.py` showed progress from `summary.json`, which is regenerated locally
+  from partial data and not committed, so CI's `--check` would disagree with the README.
+  **Fix:** progress is counted from the committed raw result files instead.
+
+- **2026-12-01 — The demo app failed our own lint.** The demo PR is *supposed* to contain
+  bad code, and its tests import a package that only exists in the generated demo repo.
+  **Fix:** `demo/base` and `demo/pr` are excluded from ruff; they are content, not code.
