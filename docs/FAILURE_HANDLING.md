@@ -39,6 +39,8 @@ a `NOT REVIEWED:` line for each.
 | 30 | Stranger installs the public App | owner allow-list, fail closed | Ignored (202, no work); an empty allow-list reviews nothing | `test_server::test_stranger_*`, `test_empty_allow_list_*` |
 | 31 | Budget used up when a PR arrives | ledger check before any LLM call | Refused and logged; nothing posted | `test_github::test_exhausted_budget_*` |
 | 32 | Incomplete review in CI | coverage flag | Review posted with "Incomplete" first, and the Action step exits 1 (not a silent green) | `test_github::test_summary_marks_incomplete_*` |
+| 33 | API key missing (e.g. Action secret not added) | empty env var = unset; client built first | Refused before any GitHub or LLM call; nothing posted; exit 2 | `test_github::test_missing_api_key_*` |
+| 34 | Incomplete review already posted for a commit | marker `status=partial` | A later run reviews the commit again instead of skipping it | `test_webhook::test_only_complete_*`, `test_github::test_incomplete_review_*` |
 
 ## What we deliberately don't handle yet
 - **Code from the PR is never executed.** ReviewBot only reads diffs as text; there is no
