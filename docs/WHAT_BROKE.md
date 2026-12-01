@@ -93,3 +93,12 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   but I stopped tuning on message wording. Remaining known quirk: truth lines can include a
   purely cosmetic change that isn't whitespace (e.g. `'...'` → `"..."` in thefuck-15);
   scoring uses ±3 lines, so the effect is small, and it's listed as a limitation.
+
+- **2026-12-01 — Benchmark run interrupted: network dropped (computer slept).** After 29
+  multi-stage cases, calls failed with `getaddrinfo failed` (DNS) and `ConnectTimeout`.
+  Retries ran out within seconds, the affected cases were saved as `INCOMPLETE` with the
+  exact error, and nothing was charged for calls that never reached the provider. The
+  session itself ended with the run. **Fix:** none needed in the code: resumed with
+  `--retry-incomplete`, which skips the 27 complete cases (no double spending) and re-runs
+  only the incomplete ones. Asked the app to keep the machine awake for long runs.
+  **Lesson:** resumability is what made a crash an inconvenience instead of a re-spend.
