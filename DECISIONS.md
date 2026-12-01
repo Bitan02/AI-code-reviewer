@@ -60,7 +60,7 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 ## D10. Idempotency without a database — Proposed
 - **Context:** free hosts have no persistent disk; GitHub may deliver a webhook twice.
 - **Options:** database/Redis; in-memory only; marker stored in GitHub.
-- **Decision:** in-memory delivery-ID dedupe for the common case + hidden `<!-- reviewbot:v1 head_sha=… -->` marker in each posted review, checked before posting. The sanitizer guarantees model text can never contain `<!--`, so the marker can't be forged by a PR.
+- **Decision:** in-memory delivery-ID dedupe for the common case + hidden `<!-- reviewbot:v2 head_sha=… status=complete|partial -->` marker in each posted review, checked before posting. Only a *complete* review marks a commit as done, so an incomplete one never blocks a retry (v1 had no status; changed after the first live run, see WHAT_BROKE). The sanitizer guarantees model text can never contain `<!--`, so the marker can't be forged by a PR.
 - **Trade-off:** one extra GitHub API call per review to list existing reviews.
 
 ## D11. Benchmark case construction — Proposed

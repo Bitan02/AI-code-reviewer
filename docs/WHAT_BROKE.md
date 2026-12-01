@@ -141,3 +141,16 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
 - **2026-12-01 — The demo app failed our own lint.** The demo PR is *supposed* to contain
   bad code, and its tests import a package that only exists in the generated demo repo.
   **Fix:** `demo/base` and `demo/pr` are excluded from ruff; they are content, not code.
+
+- **2026-12-01 — First live run on the demo PR: two real bugs.** The demo repo had no
+  `GROQ_API_KEY` secret yet, so the Action passed an *empty string* as the key.
+  1. `Settings` treated `""` as a key; the HTTP client rejected the empty `Bearer` header,
+     which was classified as a network error and retried for ~2 minutes before posting an
+     empty "Incomplete review". **Fix:** empty secrets count as unset, and the PR review
+     refuses before any GitHub or LLM call when the model client can't be built
+     (regression test).
+  2. That incomplete review carried the idempotency marker, so after adding the key a
+     re-run would have skipped the commit as "already reviewed". **Fix:** marker v2 records
+     `status=complete|partial`; only complete reviews block a retry, and v1 markers are
+     ignored (tests). This is exactly the kind of bug unit tests with a fake LLM missed:
+     they never exercised "configuration missing in CI".
