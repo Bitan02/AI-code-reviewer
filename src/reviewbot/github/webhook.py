@@ -1,5 +1,5 @@
-"""Webhook security and idempotency. Pure functions, so they're tested now and wired into the
-GitHub App in phase 6.
+"""Webhook security and idempotency. Pure functions, used by the webhook server (server.py)
+and the PR review service (github/review_pr.py).
 
 Three separate protections:
 1. Signature: GitHub signs each delivery with HMAC-SHA256 using a secret only GitHub and we

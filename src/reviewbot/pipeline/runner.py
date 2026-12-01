@@ -1,6 +1,6 @@
 """The review pipeline as an explicit sequence of stages.
 
-    plan -> guard -> understand -> specialists -> aggregate        (post comes in phase 6)
+    plan -> guard -> understand -> specialists -> aggregate        (post: github/review_pr.py)
 
 Each stage is a function that takes the RunState and returns it with its part filled in.
 There is no framework: reading this file top to bottom *is* the control flow.

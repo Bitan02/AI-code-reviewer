@@ -1,6 +1,6 @@
 """Retry with exponential backoff, jitter and server-supplied Retry-After.
 
-Used for every external call (LLM APIs now, GitHub API in phase 6).
+Used for every external call (LLM APIs and the GitHub API).
 
 Rules:
 - Only retry errors marked retryable (429 rate limit, 5xx, timeouts, network errors).

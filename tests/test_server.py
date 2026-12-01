@@ -117,3 +117,22 @@ def test_redelivery_picks_only_events_that_never_succeeded() -> None:
     ]
     from datetime import UTC, datetime
     assert failed_guids(deliveries, datetime(2026, 12, 1, tzinfo=UTC)) == [4]
+
+
+def test_crashing_job_does_not_kill_the_worker() -> None:
+    calls: list[int] = []
+
+    async def runner(job: Job) -> str:
+        calls.append(job.number)
+        if len(calls) == 1:
+            raise RuntimeError("boom")
+        return "posted: ok"
+
+    s = Settings(_env_file=None, github_webhook_secret=SECRET,  # type: ignore[call-arg]
+                 reviewbot_allowed_owners="me")
+    with TestClient(create_app(s, run_job=runner)) as client:
+        post(client, pr_event(), delivery="x1")
+        post(client, pr_event(), delivery="x2")
+        assert wait_for(lambda: len(client.get("/status").json()["recent"]) == 2)
+        results = [r["result"] for r in client.get("/status").json()["recent"]]
+    assert results == ["posted: ok", "failed: RuntimeError: boom"]

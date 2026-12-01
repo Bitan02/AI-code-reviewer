@@ -74,3 +74,21 @@ Status is **Proposed** until reviewed, then **Accepted**. Facts checked 2026-12-
 - **Options:** location-only scoring; LLM judge; human labels for everything. Confidence filter on/off vs threshold sweep.
 - **Decision:** caught = finding within ±3 lines of the fix AND an LLM judge (Gemini, different family from the reviewer) agrees the explanation matches the real fix; judge validated on 20 human-labelled cases (agreement + Cohen's kappa). Exact-line hits reported separately. Every comment on a clean PR is a false alarm; precision is strict (unmatched comments on bug PRs count against it). The confidence ablation is a threshold sweep re-filtered offline from saved raw findings (no extra LLM cost). 95% Wilson intervals on detection because n=40.
 - **Trade-off:** judge errors flow into detection (hence the validation); strict precision undercounts comments that point at other real issues; choosing a threshold from this sweep and reporting it on the same data would overfit, so the product default stays 0.6 unless chosen on a held-out split.
+
+## D13. Two delivery channels, one code path — Proposed
+- **Context:** a portfolio bot must be easy to try, but a real bot needs its own identity and works on fork PRs; Render free sleeps and GitHub webhooks time out after 10 s.
+- **Options:** GitHub Action only; App only; both.
+- **Decision:** both, sharing `review_pull_request`. The App server answers the webhook in milliseconds (validate → queue → 202) and reviews in one background worker; a scheduled workflow redelivers failed deliveries; the review marker makes repeats harmless. One worker because the LLM rate limit is per API key and the free host has 512 MB.
+- **Trade-off:** two things to document and test; a review after an idle period can arrive up to ~30 min late (next sweeper run).
+
+## D14. What the bot is allowed to do — Proposed
+- **Context:** model output is influenced by untrusted PR text; a public App can be installed by anyone.
+- **Options:** request changes / approve based on severity; comment only.
+- **Decision:** reviews are always `event=COMMENT` (never approve or block); minimal App permissions (PR write, contents read); an owner allow-list that fails closed; PR code is never checked out or executed.
+- **Trade-off:** the bot can't enforce anything; a human decides. That is the right default for a tool with measured false alarms.
+
+## D15. Web framework and JWT library — Proposed
+- **Context:** the orchestration is hand-written (D4); the HTTP server and RS256 signing are not where the project's value is.
+- **Options:** stdlib `http.server`; Starlette; FastAPI; hand-rolled RSA signing vs PyJWT.
+- **Decision:** FastAPI + uvicorn (async, matches our asyncio pipeline, well known, testable with `TestClient`); PyJWT with `cryptography` for the App JWT (writing RSA signing yourself is how security bugs happen).
+- **Trade-off:** ~10 more transitive dependencies; pinned in `uv.lock`.

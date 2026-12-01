@@ -27,15 +27,26 @@ a `NOT REVIEWED:` line for each.
 | 18 | Prompt injection in diff or PR text | regex detector (no LLM) | Security finding with confidence 1.0 + `injection_suspected` flag, even if the model is fooled | `test_injection::test_compromised_model_*` |
 | 19 | Fake data-block end marker in diff | marker escaping + random nonce | Attacker text can't close the untrusted block | `test_injection::test_fake_end_marker_*` |
 | 20 | Model output forges our marker / pings users | output sanitizer | `<!--` escaped, `@mentions` broken, length capped | `test_injection::test_model_output_*` |
-| 21 | Forged webhook | HMAC-SHA256 signature, constant-time compare | Rejected (wired up in phase 6) | `test_webhook` |
-| 22 | Same webhook delivered twice | delivery-ID dedupe + hidden marker on posted review | Second one ignored; marker check survives restarts | `test_webhook` |
+| 21 | Forged webhook | HMAC-SHA256 signature, constant-time compare | Rejected with 401 before anything is parsed or queued | `test_webhook`, `test_server::test_forged_signature_is_rejected` |
+| 22 | Same webhook delivered twice | delivery-ID dedupe + hidden marker on posted review | Second one ignored; marker checked before the review *and* again right before posting (a redelivery may have finished meanwhile) | `test_webhook`, `test_server::test_duplicate_*`, `test_github::test_same_commit_*` |
 | 23 | Secret about to be committed | pre-commit hook | Commit blocked; location printed, secret never printed | `test_secrets_scan` (+ manual check, see WHAT_BROKE) |
 | 24 | Crash midway through a run | `finally` in CLI | Money already spent is still written to the ledger | — |
+| 25 | Server asleep / slow, GitHub's 10 s webhook timeout | GitHub marks the delivery failed | /webhook only validates and queues (202 in ms); a scheduled workflow redelivers failed deliveries every 30 min | `test_server::test_redelivery_*` |
+| 26 | Burst of PRs | bounded queue (20) | 503 so the delivery is marked failed and redelivered later, instead of unbounded memory use | — |
+| 27 | One job crashes | `try/except` around each job | Logged and listed in `/status`; the worker keeps serving the next job | `test_server::test_crashing_job_*` |
+| 28 | GitHub won't render a huge diff (406) | status code | Rebuild the diff from per-file patches; files with no patch are listed as not reviewed and the review is marked incomplete | `test_github::test_too_large_diff_*` |
+| 29 | GitHub rejects an inline comment position (422) | status code | Re-post with every finding written out in the summary: nothing lost | `test_github::test_rejected_inline_*` |
+| 30 | Stranger installs the public App | owner allow-list, fail closed | Ignored (202, no work); an empty allow-list reviews nothing | `test_server::test_stranger_*`, `test_empty_allow_list_*` |
+| 31 | Budget used up when a PR arrives | ledger check before any LLM call | Refused and logged; nothing posted | `test_github::test_exhausted_budget_*` |
+| 32 | Incomplete review in CI | coverage flag | Review posted with "Incomplete" first, and the Action step exits 1 (not a silent green) | `test_github::test_summary_marks_incomplete_*` |
 
 ## What we deliberately don't handle yet
 - **Code from the PR is never executed.** ReviewBot only reads diffs as text; there is no
   sandbox because nothing runs.
-- The in-memory delivery dedupe is lost on restart; the review marker (row 22) covers that.
+- The in-memory delivery dedupe and job queue are lost on restart; the review marker (row 22)
+  and the redelivery sweeper (row 25) cover that.
+- On Render's free plan the ledger file is wiped on redeploy, so the deployed bot's spend
+  record is per deploy. It runs on Groq's free tier, which cannot bill, so this is accepted.
 - The injection detector is a tripwire, not a full filter: a rephrased injection can slip
   past it. The model's own resistance and the fact that the model has no tools are the
   other layers.
