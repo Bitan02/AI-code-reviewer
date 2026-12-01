@@ -1,0 +1,21 @@
+# Resend GitHub App webhook deliveries that failed (e.g. while the free server was asleep).
+name: Redeliver failed webhooks
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  redeliver:
+    runs-on: ubuntu-latest
+    # Only where the App's secrets exist (not on forks of this repo).
+    if: ${{ vars.REVIEWBOT_APP_DEPLOYED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - run: uv run python -I scripts/redeliver_failed.py --since-hours 6
+        env:
+          GITHUB_APP_ID: ${{ secrets.REVIEWBOT_APP_ID }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.REVIEWBOT_APP_PRIVATE_KEY }}

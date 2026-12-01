@@ -2,12 +2,16 @@
 
     reviewbot review change.diff --out findings.json
     reviewbot review change.diff --dry-run        # plan + worst-case cost, no LLM calls
+    reviewbot pr --repo owner/name --number 7     # review a GitHub PR and post the review
+    reviewbot pr                                  # same, inside a GitHub Action (PR event)
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -139,6 +143,56 @@ async def _review(args: argparse.Namespace) -> int:
     return 0 if cov.complete else 1
 
 
+def _pr_from_event() -> tuple[str, int] | None:
+    """Inside a GitHub Action: read the repo and PR number from the triggering event."""
+    path = os.environ.get("GITHUB_EVENT_PATH")
+    if not path or not Path(path).is_file():
+        return None
+    event = json.loads(Path(path).read_text(encoding="utf-8"))
+    pr = event.get("pull_request")
+    if not pr:
+        return None
+    return event["repository"]["full_name"], int(pr["number"])
+
+
+async def _pr(args: argparse.Namespace) -> int:
+    """Review a GitHub PR and post the review (used by the GitHub Action and locally)."""
+    from reviewbot.github.client import GitHubClient
+    from reviewbot.github.review_pr import review_pull_request
+
+    settings = Settings()
+    log.set_enabled(not args.quiet)
+    target = (args.repo, args.number) if args.repo and args.number else _pr_from_event()
+    if target is None:
+        print("give --repo owner/name and --number, or run inside a pull_request event",
+              file=sys.stderr)
+        return 2
+    if settings.github_token is None:
+        print("refusing to run: GITHUB_TOKEN is not set", file=sys.stderr)
+        return 2
+    owner, _, repo = target[0].partition("/")
+    cfg = ReviewConfig(confidence_threshold=args.threshold, max_comments=args.max_comments,
+                       max_concurrency=args.concurrency)
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT) as http:
+        gh = GitHubClient(token=settings.github_token.get_secret_value(), http=http)
+        try:
+            outcome = await review_pull_request(
+                gh, owner, repo, target[1], settings=settings, http=http, config=cfg,
+                review_drafts=args.drafts, post=not args.no_post)
+        except ConfigError as e:
+            print(f"refusing to run: {e}", file=sys.stderr)
+            return 2
+    print(f"{outcome.status}: {outcome.detail}" +
+          (f" -> {outcome.review_url}" if outcome.review_url else ""), file=sys.stderr)
+    if args.out and outcome.result is not None:
+        Path(args.out).write_text(outcome.result.model_dump_json(indent=2), encoding="utf-8")
+    if outcome.status == "refused":
+        return 2
+    if outcome.result is not None and not outcome.result.coverage.complete:
+        return 1  # posted, but honestly incomplete: make the CI step visibly not-green
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     log.utf8_console()
     parser = argparse.ArgumentParser(prog="reviewbot")
@@ -158,9 +212,21 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--budget-inr", type=float, help="cap for this run (default from env)")
     r.add_argument("--dry-run", action="store_true", help="plan + cost estimate, no LLM")
     r.add_argument("--quiet", action="store_true", help="no JSON logs on stderr")
+    p = sub.add_parser("pr", help="review a GitHub pull request and post the review")
+    p.add_argument("--repo", help="owner/name (default: from the Action's event)")
+    p.add_argument("--number", type=int, help="PR number (default: from the Action's event)")
+    p.add_argument("--threshold", type=float, default=ReviewConfig().confidence_threshold)
+    p.add_argument("--max-comments", type=int, default=ReviewConfig().max_comments)
+    p.add_argument("--concurrency", type=int, default=1)
+    p.add_argument("--drafts", action="store_true", help="also review draft PRs")
+    p.add_argument("--no-post", action="store_true", help="review but don't post")
+    p.add_argument("--out", help="also write the JSON result here")
+    p.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     if args.cmd == "review":
         return asyncio.run(_review(args))
+    if args.cmd == "pr":
+        return asyncio.run(_pr(args))
     return 1
 
 

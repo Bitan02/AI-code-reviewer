@@ -1,0 +1,61 @@
+name: ReviewBot
+description: Multi-stage AI code review for pull requests (security, error handling, tests, correctness).
+author: Bitan Karak
+branding:
+  icon: eye
+  color: blue
+
+# Usage (in the reviewed repo), see docs/DEPLOY.md:
+#   on: pull_request
+#   permissions: { contents: read, pull-requests: write }
+#   steps:
+#     - uses: <owner>/AI-code-reviewer@main
+#       with: { groq-api-key: "${{ secrets.GROQ_API_KEY }}" }
+#
+# The PR's code is never checked out or executed: ReviewBot reads the diff through the API.
+
+inputs:
+  groq-api-key:
+    description: Groq API key (reviewer model).
+    required: false
+  gemini-api-key:
+    description: Gemini API key (only if model is a gemini:* model).
+    required: false
+  model:
+    description: Reviewer as provider:model-id.
+    default: groq:openai/gpt-oss-120b
+  budget-inr:
+    description: Hard cap on LLM spend for one review, in INR.
+    default: "10"
+  threshold:
+    description: Minimum model confidence for a comment.
+    default: "0.6"
+  max-comments:
+    description: Maximum inline comments per review.
+    default: "15"
+  github-token:
+    description: Token used to read the PR and post the review.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install ReviewBot
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+    - name: Review pull request
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GROQ_API_KEY: ${{ inputs.groq-api-key }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        REVIEWBOT_REVIEWER_MODEL: ${{ inputs.model }}
+        REVIEWBOT_RUN_BUDGET_INR: ${{ inputs.budget-inr }}
+        REVIEWBOT_PRICING_PATH: ${{ github.action_path }}/config/pricing.toml
+        REVIEWBOT_LEDGER_PATH: ${{ runner.temp }}/reviewbot-ledger.jsonl
+        THRESHOLD: ${{ inputs.threshold }}
+        MAX_COMMENTS: ${{ inputs.max-comments }}
+      run: reviewbot pr --threshold "$THRESHOLD" --max-comments "$MAX_COMMENTS" --out "$RUNNER_TEMP/reviewbot-result.json"

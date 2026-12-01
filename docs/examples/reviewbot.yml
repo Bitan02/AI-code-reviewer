@@ -1,0 +1,21 @@
+# Copy to .github/workflows/reviewbot.yml in the repository you want reviewed,
+# and add a repository secret GROQ_API_KEY.
+name: ReviewBot
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: reviewbot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: Bitan02/AI-code-reviewer@main
+        with:
+          groq-api-key: ${{ secrets.GROQ_API_KEY }}

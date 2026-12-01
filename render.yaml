@@ -1,0 +1,25 @@
+# Render Blueprint for the GitHub App server (free plan). See docs/DEPLOY.md.
+services:
+  - type: web
+    name: reviewbot
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run --no-dev uvicorn reviewbot.server:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: REVIEWBOT_ALLOWED_OWNERS
+        sync: false
+      - key: REVIEWBOT_RUN_BUDGET_INR
+        value: "10"
