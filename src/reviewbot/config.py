@@ -38,6 +38,30 @@ class Settings(BaseSettings):
     reviewbot_pricing_path: Path = REPO_ROOT / "config" / "pricing.toml"
     reviewbot_ledger_path: Path = REPO_ROOT / "runs" / "ledger.jsonl"
 
+    # GitHub. A token (Action / local CLI) or App credentials (deployed server).
+    github_token: SecretStr | None = None
+    github_app_id: str | None = None
+    # The App's private key: the PEM text itself (hosts like Render take env vars, not
+    # files), or a path to the .pem file for local use. Never committed (*.pem is ignored).
+    github_app_private_key: SecretStr | None = None
+    github_app_private_key_path: Path | None = None
+    github_webhook_secret: SecretStr | None = None
+    # Comma-separated GitHub owners (users/orgs) whose PRs the App may review. Anyone can
+    # install a public App; without this list strangers could spend our LLM quota.
+    reviewbot_allowed_owners: str = ""
+    reviewbot_review_drafts: bool = False
+
+    def allowed_owners(self) -> set[str]:
+        return {o.strip().lower() for o in self.reviewbot_allowed_owners.split(",")
+                if o.strip()}
+
+    def app_private_key(self) -> str | None:
+        if self.github_app_private_key is not None:
+            return self.github_app_private_key.get_secret_value().replace("\\n", "\n")
+        if self.github_app_private_key_path is not None:
+            return self.github_app_private_key_path.read_text(encoding="utf-8")
+        return None
+
 
 class ReviewConfig(BaseModel):
     """Knobs of the review itself. Recorded in every result so runs are reproducible."""

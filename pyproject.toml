@@ -5,9 +5,12 @@ description = "Multi-stage AI code reviewer for GitHub pull requests, benchmarke
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.115",
     "httpx>=0.27",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
+    "pyjwt[crypto]>=2.9",
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
