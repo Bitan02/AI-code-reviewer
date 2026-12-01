@@ -28,6 +28,28 @@ def _cell(text: str) -> str:
     return clean_text(text, 160).replace("|", "\\|").replace("\n", " ")
 
 
+def public_error(error: str) -> str:
+    """A short, public-safe reason for a failed pass.
+
+    Raw provider errors can contain account details (e.g. Groq's organization ID) and are
+    long; the full text stays in the logs and the JSON result, never in a public comment."""
+    low = error.lower()
+    if "budgetexceeded" in low or ("budget" in low and "exceed" in low):
+        return "cost cap for this review reached"
+    if "429" in error or "rate limit" in low:
+        daily = any(h in low for h in ("per day", "(tpd)", "(rpd)", "daily"))
+        return ("LLM provider's daily limit reached; re-run later" if daily
+                else "LLM provider rate limit; re-run later")
+    if "deadline" in low:
+        return "review time limit reached"
+    if "validation" in low or "invalid" in low:
+        return "model returned invalid output twice"
+    if "timeout" in low or "network" in low:
+        return "LLM provider unreachable or timed out"
+    m = re.search(r"HTTP (\d{3})", error)
+    return f"LLM provider error (HTTP {m.group(1)})" if m else "internal error (see logs)"
+
+
 def _fence(code: str) -> str:
     """A code block whose fence is longer than any backtick run inside it, so model text
     can't close the block early and inject markdown."""
@@ -100,7 +122,7 @@ def summary_body(result: ReviewResult, *, head_sha: str, inline_ok: bool = True,
                      for p in unreviewed_files]
     not_reviewed += [
         f"- {_cell(x.stage)} {_cell(x.category.value if x.category else '')} "
-        f"{_cell(', '.join(x.files))}: {_cell(x.error)}" for x in cov.failures]
+        f"{_cell(', '.join(x.files))}: {public_error(x.error)}" for x in cov.failures]
     if not_reviewed:
         out += ["", "### Not reviewed", *not_reviewed[:50]]
         if len(not_reviewed) > 50:

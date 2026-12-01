@@ -228,3 +228,17 @@ def test_incomplete_review_is_retried_on_next_run(tmp_path: Path) -> None:
     fake.reviews.append(partial)
     out = review(fake, tmp_path)
     assert out.status == "posted" and len(fake.posted) == 1
+
+
+@pytest.mark.parametrize(("error", "shown"), [
+    ('LLMError: groq HTTP 429: {"error":{"message":"Rate limit reached for model x in '
+     'organization `org_01abc` service tier on tokens per day (TPD): Limit 200000"}}',
+     "daily limit"),
+    ("LLMError: groq HTTP 429: tokens per minute", "rate limit; re-run later"),
+    ("BudgetExceededError: call refused: worst case", "cost cap"),
+    ("LLMError: gemini HTTP 503: overloaded", "HTTP 503"),
+])
+def test_provider_errors_are_summarized_not_leaked(error: str, shown: str) -> None:
+    from reviewbot.github.format import public_error
+    out = public_error(error)
+    assert shown in out and "org_" not in out and "{" not in out

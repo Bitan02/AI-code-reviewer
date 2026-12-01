@@ -41,6 +41,7 @@ a `NOT REVIEWED:` line for each.
 | 32 | Incomplete review in CI | coverage flag | Review posted with "Incomplete" first, and the Action step exits 1 (not a silent green) | `test_github::test_summary_marks_incomplete_*` |
 | 33 | API key missing (e.g. Action secret not added) | empty env var = unset; client built first | Refused before any GitHub or LLM call; nothing posted; exit 2 | `test_github::test_missing_api_key_*` |
 | 34 | Incomplete review already posted for a commit | marker `status=partial` | A later run reviews the commit again instead of skipping it | `test_webhook::test_only_complete_*`, `test_github::test_incomplete_review_*` |
+| 35 | Provider error text in a public comment (account IDs, long JSON) | `public_error` in formatting | Summary shows a short reason ("daily limit reached; re-run later"); full error only in logs/JSON | `test_github::test_provider_errors_*` |
 
 ## What we deliberately don't handle yet
 - **Code from the PR is never executed.** ReviewBot only reads diffs as text; there is no
