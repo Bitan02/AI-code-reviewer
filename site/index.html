@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReviewBot</title>
+<meta name="description" content="A multi-stage AI code reviewer for GitHub pull requests, measured on real historical bugs.">
+<!-- Generated from site/template.html by scripts/publish_results.py. Edit the template, not index.html. -->
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1b; --muted: #5f5e59;
+    --line: #e4e1d9; --accent: #1f5fbf; --accent-soft: #e8f0fb;
+    --crit: #b3261e; --high: #c2570c; --med: #8a6d00; --low: #5f5e59;
+    --code-bg: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151513; --surface: #1d1d1b; --text: #ecebe6; --muted: #a8a69f;
+      --line: #34332f; --accent: #7fb0ff; --accent-soft: #1d2a3d;
+      --crit: #ff8a80; --high: #ffb46b; --med: #e6c95c; --low: #a8a69f;
+      --code-bg: #262623;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 16px 80px; }
+  h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.4rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p { margin: 0 0 12px; }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
+  a { color: var(--accent); }
+  code, pre { font: 0.9em/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
+  .links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .links a { text-decoration: none; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+  .links a.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+  .stages li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stages b { display: block; margin-bottom: 4px; }
+  .stages span { color: var(--muted); font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; display: block; overflow-x: auto; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  tbody th { font-weight: 500; }
+  td { font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 0.92rem; }
+  .pending { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; }
+  .finding { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--low); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .finding.sev-critical { border-left-color: var(--crit); }
+  .finding.sev-high { border-left-color: var(--high); }
+  .finding.sev-medium { border-left-color: var(--med); }
+  .finding header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+  .finding h4 { margin: 6px 0; font-size: 1rem; }
+  .badge { text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+  .cat { text-transform: capitalize; }
+  ul.plain { padding-left: 20px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ReviewBot</h1>
+  <p class="lede">An AI code reviewer for GitHub pull requests. It leaves inline comments on
+    exact lines for security holes, swallowed errors, missing tests and logic bugs. Its
+    quality is measured on real historical bugs, not on examples chosen to make it look good.</p>
+  <div class="links">
+    <a class="primary" href="https://github.com/Bitan02/AI-code-reviewer">Source code</a>
+    <a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/benchmark/results/RESULTS.md">Benchmark results</a>
+    <a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/DECISIONS.md">Design decisions</a>
+  </div>
+
+  <h2>How it works</h2>
+  <p>A plain, hand-written pipeline. Each stage is one function, and every model answer is
+    checked against a strict schema.</p>
+  <ol class="stages">
+    <li><b>1. Plan</b><span>Split the diff into reviewable parts. Nothing is silently cut; whatever isn't reviewed is listed.</span></li>
+    <li><b>2. Guard</b><span>A rule-based check flags prompt-injection text in the PR, whatever the model later says.</span></li>
+    <li><b>3. Understand</b><span>One call summarises what the PR is trying to do.</span></li>
+    <li><b>4. Specialists</b><span>Four focused passes: security, error handling, tests, correctness.</span></li>
+    <li><b>5. Aggregate</b><span>Drop comments on lines not in the diff, merge duplicates, apply a confidence threshold and a cap.</span></li>
+    <li><b>6. Post</b><span>One GitHub review: a summary plus inline comments. It comments only and never approves or blocks.</span></li>
+  </ol>
+  <p class="note">Reliability: retries with backoff, rate-limit pacing, a hard cost cap per
+    run, timeouts, and partial failures reported rather than hidden. PR text is treated as
+    untrusted data and PR code is never run.</p>
+
+  <h2>Measured on real bugs</h2>
+  <p>40 real bugs from open-source Python projects (indexed by BugsInPy, rebuilt from the
+    upstream repositories), each shown to the reviewer as the change that <em>introduced</em>
+    it, plus 40 bug-free changes from the same projects. A bug counts as caught only if a
+    comment lands within 3 lines of the real fix <em>and</em> an independent LLM judge, itself
+    checked against human labels, agrees that it describes the real bug.</p>
+  <p class='pending'>Benchmark in progress: 42/160 reviews done (80 cases x 2 variants). Numbers are published here automatically once every case is reviewed and judged. Partial results are never shown.</p>
+
+  <h2>Example review</h2>
+  <p>A real run on the demo pull request, which adds order search and discount codes with
+    planted bugs (<a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/demo/PLANTED_BUGS.md">answer key</a>).</p>
+  <p class='pending'>Example review not generated yet. Run <code>uv run reviewbot review demo/demo.diff --out demo/review_result.json</code>.</p>
+
+  <h2>Use it</h2>
+  <p>As a GitHub Action, in the repository you want reviewed (add a <code>GROQ_API_KEY</code> secret):</p>
+<pre>on: pull_request
+permissions: { contents: read, pull-requests: write }
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Bitan02/AI-code-reviewer@main
+        with:
+          groq-api-key: ${{ secrets.GROQ_API_KEY }}</pre>
+  <p>Or as a GitHub App running on a server. See
+    <a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/docs/DEPLOY.md">docs/DEPLOY.md</a>.</p>
+
+  <h2>Honest limitations</h2>
+  <ul class="plain">
+    <li>The benchmark bugs are small and touch a single file, so real-world detection is likely lower.</li>
+    <li>These open-source bugs may be in the model's training data.</li>
+    <li>The model's confidence scores are poorly calibrated, so the threshold is a blunt tool.</li>
+    <li>“Clean” changes are chosen by heuristics, and a few may hide real bugs.</li>
+  </ul>
+
+  <footer>Built by Bitan Karak · Python, FastAPI, Groq gpt-oss-120b, Gemini as judge ·
+    every number on this page is generated by a script in the repository.</footer>
+</main>
+</body>
+</html>
