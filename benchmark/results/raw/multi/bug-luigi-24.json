@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-luigi-24",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "9f7a1d0afeae",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the _dict_arg method in SparkSubmitTask to wrap each key=value pair in double quotes when building the command list. This adjustment aims to ensure proper handling of dictionary arguments that may contain spaces or special characters, improving robustness of Spark submit command generation.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The modification adds double quotes around each key=value pair when constructing the command list, which may affect how arguments are parsed by downstream processes.",
+    "Potential impact on command-line length and quoting behavior on different shells or environments."
+   ]
+  },
+  "findings": [
+   {
+    "file": "luigi/contrib/spark.py",
+    "line": 272,
+    "severity": "medium",
+    "title": "Quoted dict argument handling not covered by tests",
+    "explanation": "The change adds double quotes around each key=value pair when constructing the command list for dictionary arguments. This new quoting behavior (e.g., handling values with spaces or special characters) is not exercised by any test in this diff, leaving a risk that the quoting may be incorrect or cause unexpected command formatting.",
+    "suggested_fix": "Add tests that verify the command list includes the quotes correctly, especially for values containing spaces or characters that require quoting.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "luigi/contrib/spark.py",
+     "line": 272,
+     "severity": "medium",
+     "title": "Incorrect quoting of dict arguments",
+     "explanation": "The original code added the key=value pair as a separate argument without quotes, which is appropriate when the command list is later passed to subprocess without shell interpretation. Adding literal double quotes around the pair (\"{0}={1}\") makes the quotes part of the argument value, causing the downstream Spark submit command to receive quotes in the argument string. This can lead to malformed arguments and Spark rejecting them. The change therefore introduces a logic bug in argument construction.",
+     "suggested_fix": "Remove the surrounding double quotes and keep the original formatting: command += [name, '{0}={1}'.format(prop, value)]",
+     "confidence": 0.9,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "luigi/contrib/spark.py",
+    "line": 272,
+    "severity": "medium",
+    "title": "Quoted dict argument handling not covered by tests",
+    "explanation": "The change adds double quotes around each key=value pair when constructing the command list for dictionary arguments. This new quoting behavior (e.g., handling values with spaces or special characters) is not exercised by any test in this diff, leaving a risk that the quoting may be incorrect or cause unexpected command formatting.",
+    "suggested_fix": "Add tests that verify the command list includes the quotes correctly, especially for values containing spaces or characters that require quoting.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/contrib/spark.py",
+    "line": 272,
+    "severity": "medium",
+    "title": "Incorrect quoting of dict arguments",
+    "explanation": "The original code added the key=value pair as a separate argument without quotes, which is appropriate when the command list is later passed to subprocess without shell interpretation. Adding literal double quotes around the pair (\"{0}={1}\") makes the quotes part of the argument value, causing the downstream Spark submit command to receive quotes in the argument string. This can lead to malformed arguments and Spark rejecting them. The change therefore introduces a logic bug in argument construction.",
+    "suggested_fix": "Remove the surrounding double quotes and keep the original formatting: command += [name, '{0}={1}'.format(prop, value)]",
+    "confidence": 0.9,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 2079,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 783,
+     "output_tokens": 199,
+     "cost_usd": 0.00023684999999999996
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 57889,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4991,
+     "output_tokens": 671,
+     "cost_usd": 0.0011512500000000001
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5774,
+   "output_tokens": 870,
+   "cost_usd": 0.0013881000000000002
+  },
+  "cost_inr": 0.1235,
+  "duration_ms": 59968,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.62,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 862.85
+ }
+}

@@ -128,3 +128,14 @@ def test_single_prompt_baseline_one_call_per_unit() -> None:
 def test_raw_findings_kept_for_offline_ablation() -> None:
     result, _ = run(responder)
     assert len(result.raw_findings) == 4  # includes the low-confidence and invalid ones
+
+
+def test_pacing_wait_is_per_run_with_shared_pacer() -> None:
+    from reviewbot.llm.pacing import NoPacer
+
+    pacer = NoPacer()
+    pacer.total_wait_s = 100.0  # earlier runs already waited this long
+    fake = FakeLLM(responder)
+    deps = Deps(client=fake, budget=BudgetTracker(Price(1.0, 1.0), cap_usd=1.0), pacer=pacer)
+    result = asyncio.run(run_review(DIFF, deps))
+    assert result.pacing_wait_s == 0.0

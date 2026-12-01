@@ -1,0 +1,205 @@
+{
+ "case_id": "bug-httpie-3",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "3d6675c14e37",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies the Session.update_headers method by deleting the conditional that ignored headers whose value is None. This change simplifies the loop but could allow None values to be processed later in the code. The intent appears to be a refactor to streamline header handling.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removed the check that skips headers with a None value, which may reintroduce previously filtered-out headers",
+    "Potential impact on header decoding logic if None values are encountered"
+   ]
+  },
+  "findings": [
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "high",
+    "title": "Missing None check leads to AttributeError on header values",
+    "explanation": "The previous code skipped headers with a None value. The refactor removed that guard, so when a header value is None the code attempts to call `value.decode('utf8')`, which raises an AttributeError because NoneType has no decode method. This unhandled exception can crash the session update process.",
+    "suggested_fix": "Re\u2011introduce a check for None before decoding, e.g.:\n```python\nif value is None:\n    continue  # skip unset headers\nvalue = value.decode('utf8')\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "httpie/sessions.py",
+     "line": 104,
+     "severity": "high",
+     "title": "Missing test for handling None header values after removal of None check",
+     "explanation": "The previous implementation skipped headers with a None value. The refactor removed that guard, so when request_headers contains a key with value None, the code will attempt to call `value.decode('utf8')` on None, raising an AttributeError. No test in this diff exercises the case where a header value is None, leaving this new failure path untested.",
+     "suggested_fix": "Re\u2011introduce a guard to skip None values, e.g., `if value is None: continue` before decoding, or add a test that verifies the method handles None values gracefully.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "httpie/sessions.py",
+     "line": 104,
+     "severity": "high",
+     "title": "AttributeError when header value is None",
+     "explanation": "The recent change removed the check that skipped headers with a None value. If a header value is None, the code now attempts to call `decode('utf8')` on it at line 104, which will raise an AttributeError because NoneType has no `decode` method. This breaks header processing for requests that explicitly unset headers.",
+     "suggested_fix": "Re\u2011introduce a guard to skip None values before decoding, e.g.:\n\n```python\nif value is None:\n    continue\nvalue = value.decode('utf8')\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "high",
+    "title": "Missing None check leads to AttributeError on header values",
+    "explanation": "The previous code skipped headers with a None value. The refactor removed that guard, so when a header value is None the code attempts to call `value.decode('utf8')`, which raises an AttributeError because NoneType has no decode method. This unhandled exception can crash the session update process.",
+    "suggested_fix": "Re\u2011introduce a check for None before decoding, e.g.:\n```python\nif value is None:\n    continue  # skip unset headers\nvalue = value.decode('utf8')\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "high",
+    "title": "Missing test for handling None header values after removal of None check",
+    "explanation": "The previous implementation skipped headers with a None value. The refactor removed that guard, so when request_headers contains a key with value None, the code will attempt to call `value.decode('utf8')` on None, raising an AttributeError. No test in this diff exercises the case where a header value is None, leaving this new failure path untested.",
+    "suggested_fix": "Re\u2011introduce a guard to skip None values, e.g., `if value is None: continue` before decoding, or add a test that verifies the method handles None values gracefully.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "high",
+    "title": "AttributeError when header value is None",
+    "explanation": "The recent change removed the check that skipped headers with a None value. If a header value is None, the code now attempts to call `decode('utf8')` on it at line 104, which will raise an AttributeError because NoneType has no `decode` method. This breaks header processing for requests that explicitly unset headers.",
+    "suggested_fix": "Re\u2011introduce a guard to skip None values before decoding, e.g.:\n\n```python\nif value is None:\n    continue\nvalue = value.decode('utf8')\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1204,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 775,
+     "output_tokens": 169,
+     "cost_usd": 0.00021764999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 58571,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4915,
+     "output_tokens": 844,
+     "cost_usd": 0.0012436499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5690,
+   "output_tokens": 1013,
+   "cost_usd": 0.0014612999999999998
+  },
+  "cost_inr": 0.1301,
+  "duration_ms": 59777,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.53,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1049.09
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "case_id": "bug-luigi-26",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "32460d7b51cb",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates HadoopJarJobRunner to raise an error when the job's jar is undefined or the file does not exist, consolidating two separate checks into a single condition. This ensures that missing or invalid jar paths are caught early, preventing later failures during Hadoop job execution.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Combined check for missing jar path may alter behavior when jar is None versus empty string",
+    "Error handling path may affect downstream job execution"
+   ]
+  },
+  "findings": [
+   {
+    "file": "luigi/contrib/hadoop_jar.py",
+    "line": 86,
+    "severity": "high",
+    "title": "os.path.abspath called with None when jar is undefined",
+    "explanation": "The new combined condition `if not job.jar() or not os.path.exists(job.jar()):` triggers when `job.jar()` returns `None`. Inside the block the code calls `os.path.abspath(job.jar())`, which raises a `TypeError` because `os.path.abspath` expects a string, not `None`. This prevents the intended `HadoopJarJobError` from being raised and crashes the runner.",
+    "suggested_fix": "Separate the logging of the absolute path from the existence check, e.g.:\\n```python\\njar_path = job.jar()\\nif not jar_path:\\n    logger.error(\"Jar not defined\")\\n    raise HadoopJarJobError(\"Jar not defined\")\\nif not os.path.exists(jar_path):\\n    logger.error(\"Can't find jar: %s, full path %s\", jar_path, os.path.abspath(jar_path))\\n    raise HadoopJarJobError(\"job jar does not exist\")\\n```\\nAlternatively, guard the `abspath` call: `abs_path = os.path.abspath(jar_path) if jar_path else ''`.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/contrib/hadoop_jar.py",
+    "line": 87,
+    "severity": "medium",
+    "title": "Unprotected use of job.jar() in os.path.abspath leads to TypeError when jar is None",
+    "explanation": "The code logs the missing jar using os.path.abspath(job.jar()) without first ensuring that job.jar() is a valid string. If job.jar() is None (or another non\u2011string), os.path.abspath will raise a TypeError, masking the intended HadoopJarJobError and breaking error handling.",
+    "suggested_fix": "Guard the call to os.path.abspath by only invoking it when job.jar() is truthy, e.g.: \n```python\njar_path = job.jar()\nif not jar_path or not os.path.exists(jar_path):\n    full_path = os.path.abspath(jar_path) if jar_path else 'None'\n    logger.error(\"Can't find jar: %s, full path %s\", jar_path, full_path)\n    raise HadoopJarJobError(\"job jar does not exist\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "luigi/contrib/hadoop_jar.py",
+     "line": 86,
+     "severity": "medium",
+     "title": "Missing test for empty string jar path handling",
+     "explanation": "The new combined condition treats falsy jar values (e.g., empty string) the same as None, raising an error and logging the jar path. An empty string leads to os.path.abspath('') returning the current working directory, which may be misleading. No test in this diff covers the case where job.jar() returns an empty string.",
+     "suggested_fix": "Add a test case where job.jar() returns an empty string and verify that the appropriate HadoopJarJobError is raised and the logged path is as expected.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "luigi/contrib/hadoop_jar.py",
+    "line": 87,
+    "severity": "medium",
+    "title": "Unprotected use of job.jar() in os.path.abspath leads to TypeError when jar is None",
+    "explanation": "The code logs the missing jar using os.path.abspath(job.jar()) without first ensuring that job.jar() is a valid string. If job.jar() is None (or another non\u2011string), os.path.abspath will raise a TypeError, masking the intended HadoopJarJobError and breaking error handling.",
+    "suggested_fix": "Guard the call to os.path.abspath by only invoking it when job.jar() is truthy, e.g.: \n```python\njar_path = job.jar()\nif not jar_path or not os.path.exists(jar_path):\n    full_path = os.path.abspath(jar_path) if jar_path else 'None'\n    logger.error(\"Can't find jar: %s, full path %s\", jar_path, full_path)\n    raise HadoopJarJobError(\"job jar does not exist\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/contrib/hadoop_jar.py",
+    "line": 86,
+    "severity": "medium",
+    "title": "Missing test for empty string jar path handling",
+    "explanation": "The new combined condition treats falsy jar values (e.g., empty string) the same as None, raising an error and logging the jar path. An empty string leads to os.path.abspath('') returning the current working directory, which may be misleading. No test in this diff covers the case where job.jar() returns an empty string.",
+    "suggested_fix": "Add a test case where job.jar() returns an empty string and verify that the appropriate HadoopJarJobError is raised and the logged path is as expected.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/contrib/hadoop_jar.py",
+    "line": 86,
+    "severity": "high",
+    "title": "os.path.abspath called with None when jar is undefined",
+    "explanation": "The new combined condition `if not job.jar() or not os.path.exists(job.jar()):` triggers when `job.jar()` returns `None`. Inside the block the code calls `os.path.abspath(job.jar())`, which raises a `TypeError` because `os.path.abspath` expects a string, not `None`. This prevents the intended `HadoopJarJobError` from being raised and crashes the runner.",
+    "suggested_fix": "Separate the logging of the absolute path from the existence check, e.g.:\\n```python\\njar_path = job.jar()\\nif not jar_path:\\n    logger.error(\"Jar not defined\")\\n    raise HadoopJarJobError(\"Jar not defined\")\\nif not os.path.exists(jar_path):\\n    logger.error(\"Can't find jar: %s, full path %s\", jar_path, os.path.abspath(jar_path))\\n    raise HadoopJarJobError(\"job jar does not exist\")\\n```\\nAlternatively, guard the `abspath` call: `abs_path = os.path.abspath(jar_path) if jar_path else ''`.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 2405,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 925,
+     "output_tokens": 170,
+     "cost_usd": 0.00024075
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 61334,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5471,
+     "output_tokens": 1386,
+     "cost_usd": 0.0016522499999999996
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6396,
+   "output_tokens": 1556,
+   "cost_usd": 0.0018929999999999997
+  },
+  "cost_inr": 0.1685,
+  "duration_ms": 63740,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 61.23,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1453.27
+ }
+}

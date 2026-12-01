@@ -1,0 +1,146 @@
+{
+ "case_id": "bug-keras-4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "cd260d610475",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the `TFOptimizer.get_updates` method to call `compute_gradients` with positional arguments (`loss, params`) instead of using the `var_list` keyword. This aligns the code with the current TensorFlow optimizer API, fixing a compatibility issue.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The modified call to `self.optimizer.compute_gradients` changes the argument order; ensure this matches the optimizer's expected signature.",
+    "Potential impact on any custom optimizers that rely on the previous `var_list` keyword."
+   ]
+  },
+  "findings": [
+   {
+    "file": "keras/optimizers.py",
+    "line": 706,
+    "severity": "medium",
+    "title": "Missing test for custom optimizer signature compatibility",
+    "explanation": "The change replaces the keyword argument `var_list=params` with a positional argument `params`. While this matches the current TensorFlow API, it may break compatibility with custom optimizer implementations that only accept `var_list` as a keyword or have a different parameter order. No test in this diff verifies that TFOptimizer works with such custom optimizers, leaving this behavior untested.",
+    "suggested_fix": "Add a test that creates a mock optimizer with a `compute_gradients` method expecting a `var_list` keyword argument (or a different signature) and ensures TFOptimizer.get_updates calls it correctly or raises an appropriate error.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "keras/optimizers.py",
+    "line": 706,
+    "severity": "medium",
+    "title": "Missing test for custom optimizer signature compatibility",
+    "explanation": "The change replaces the keyword argument `var_list=params` with a positional argument `params`. While this matches the current TensorFlow API, it may break compatibility with custom optimizer implementations that only accept `var_list` as a keyword or have a different parameter order. No test in this diff verifies that TFOptimizer works with such custom optimizers, leaving this behavior untested.",
+    "suggested_fix": "Add a test that creates a mock optimizer with a `compute_gradients` method expecting a `var_list` keyword argument (or a different signature) and ensures TFOptimizer.get_updates calls it correctly or raises an appropriate error.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 56387,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 815,
+     "output_tokens": 206,
+     "cost_usd": 0.00024585
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 3492,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5115,
+     "output_tokens": 522,
+     "cost_usd": 0.00108045
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5930,
+   "output_tokens": 728,
+   "cost_usd": 0.0013262999999999999
+  },
+  "cost_inr": 0.118,
+  "duration_ms": 59880,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 56.78,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 642.05
+ }
+}

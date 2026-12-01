@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-matplotlib-13",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "fec845bdc89e",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update simplifies the `Path.make_compound_path` method by deleting the block that filtered out internal STOP codes and conditionally re\u2011appended a final STOP code. This streamlines path concatenation but changes the handling of STOP markers in compound paths, which may impact code that relies on that behavior.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removal of logic that strips internal STOP codes and re\u2011adds a final STOP code may alter how compound paths are constructed and could affect downstream rendering or path processing."
+   ]
+  },
+  "findings": [
+   {
+    "file": "lib/matplotlib/path.py",
+    "line": 342,
+    "severity": "high",
+    "title": "Internal STOP codes are no longer removed from compound paths",
+    "explanation": "The original implementation stripped any STOP codes that appeared inside the concatenated vertices and then re\u2011appended a single STOP at the end if the original last code was STOP. By deleting this block, the new code leaves all internal STOP codes in place. This can produce malformed compound paths where STOP markers appear mid\u2011path, breaking downstream rendering logic that assumes STOP only terminates the entire path.",
+    "suggested_fix": "Re\u2011introduce the logic that removes internal STOP codes and optionally re\u2011adds a final STOP. For example:\n```python\n# remove internal STOP's, replace final stop if present\nlast_vert = None\nif codes.size > 0 and codes[-1] == cls.STOP:\n    last_vert = vertices[-1]\nvertices = vertices[codes != cls.STOP, :]\ncodes = codes[codes != cls.STOP]\nif last_vert is not None:\n    vertices = np.append(vertices, [last_vert], axis=0)\n    codes = np.append(codes, cls.STOP)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "lib/matplotlib/path.py",
+     "line": 342,
+     "severity": "medium",
+     "title": "Removed internal STOP code handling is untested",
+     "explanation": "The refactor deletes the block that removed internal STOP codes and conditionally re\u2011appended a final STOP code when constructing a compound Path. This changes the semantics of Path.make_compound_path for inputs containing STOP markers. No test in this diff exercises the case where one of the input Path objects contains a STOP code, so the new behavior (preserving internal STOPs) is not verified.",
+     "suggested_fix": "Add tests that create Path objects with STOP codes and verify that make_compound_path now retains those STOP codes and that the final STOP handling matches the new specification.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "lib/matplotlib/path.py",
+    "line": 342,
+    "severity": "medium",
+    "title": "Removed internal STOP code handling is untested",
+    "explanation": "The refactor deletes the block that removed internal STOP codes and conditionally re\u2011appended a final STOP code when constructing a compound Path. This changes the semantics of Path.make_compound_path for inputs containing STOP markers. No test in this diff exercises the case where one of the input Path objects contains a STOP code, so the new behavior (preserving internal STOPs) is not verified.",
+    "suggested_fix": "Add tests that create Path objects with STOP codes and verify that make_compound_path now retains those STOP codes and that the final STOP handling matches the new specification.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/path.py",
+    "line": 342,
+    "severity": "high",
+    "title": "Internal STOP codes are no longer removed from compound paths",
+    "explanation": "The original implementation stripped any STOP codes that appeared inside the concatenated vertices and then re\u2011appended a single STOP at the end if the original last code was STOP. By deleting this block, the new code leaves all internal STOP codes in place. This can produce malformed compound paths where STOP markers appear mid\u2011path, breaking downstream rendering logic that assumes STOP only terminates the entire path.",
+    "suggested_fix": "Re\u2011introduce the logic that removes internal STOP codes and optionally re\u2011adds a final STOP. For example:\n```python\n# remove internal STOP's, replace final stop if present\nlast_vert = None\nif codes.size > 0 and codes[-1] == cls.STOP:\n    last_vert = vertices[-1]\nvertices = vertices[codes != cls.STOP, :]\ncodes = codes[codes != cls.STOP]\nif last_vert is not None:\n    vertices = np.append(vertices, [last_vert], axis=0)\n    codes = np.append(codes, cls.STOP)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 791,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 980,
+     "output_tokens": 190,
+     "cost_usd": 0.000261
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60728,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5767,
+     "output_tokens": 874,
+     "cost_usd": 0.00138945
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6747,
+   "output_tokens": 1064,
+   "cost_usd": 0.00165045
+  },
+  "cost_inr": 0.1469,
+  "duration_ms": 61520,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.24,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 805.23
+ }
+}

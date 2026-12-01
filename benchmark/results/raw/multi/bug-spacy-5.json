@@ -1,0 +1,146 @@
+{
+ "case_id": "bug-spacy-5",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "9fe451bfcf6e",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies the call to the internal `_pipe` function, swapping the order of the `pipe` and `docs` arguments. This corrects the function invocation to match the expected signature, ensuring that documents are correctly processed by each pipeline component.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The argument order change in the call to `_pipe` may affect how documents are processed through pipeline components.",
+    "Potential side effects on downstream components if `_pipe` expects a different signature."
+   ]
+  },
+  "findings": [
+   {
+    "file": "spacy/language.py",
+    "line": 681,
+    "severity": "medium",
+    "title": "Changed argument order for _pipe not covered by tests",
+    "explanation": "The modification swaps the arguments passed to the internal `_pipe` function from `(docs, pipe, kwargs)` to `(pipe, docs, kwargs)`. This changes the call signature and the way documents are processed by pipeline components that lack a `pipe` method. If there are no tests exercising components without a `pipe` method, this new behavior is untested and could introduce regressions.",
+    "suggested_fix": "Add tests that include a pipeline component without a `pipe` attribute to verify that `_pipe` correctly processes the documents with the new argument order.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "spacy/language.py",
+    "line": 681,
+    "severity": "medium",
+    "title": "Changed argument order for _pipe not covered by tests",
+    "explanation": "The modification swaps the arguments passed to the internal `_pipe` function from `(docs, pipe, kwargs)` to `(pipe, docs, kwargs)`. This changes the call signature and the way documents are processed by pipeline components that lack a `pipe` method. If there are no tests exercising components without a `pipe` method, this new behavior is untested and could introduce regressions.",
+    "suggested_fix": "Add tests that include a pipeline component without a `pipe` attribute to verify that `_pipe` correctly processes the documents with the new argument order.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1155,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 821,
+     "output_tokens": 168,
+     "cost_usd": 0.00022395
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60938,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5099,
+     "output_tokens": 561,
+     "cost_usd": 0.00110145
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5920,
+   "output_tokens": 729,
+   "cost_usd": 0.0013254
+  },
+  "cost_inr": 0.118,
+  "duration_ms": 62094,
+  "llm_attempts": 6,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.85,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 58.85
+ }
+}

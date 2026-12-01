@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-PySnooper-3",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "58279e6dfc91",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change renames the variable used for the file path in the write function from `output` to `output_path`. This appears intended to clarify the purpose of the variable, but the new name is not defined, potentially causing a NameError at runtime.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Line where `output_path` is used instead of the original `output` variable, which is not defined in this scope"
+   ]
+  },
+  "findings": [
+   {
+    "file": "pysnooper/pysnooper.py",
+    "line": 26,
+    "severity": "high",
+    "title": "Undefined variable 'output_path' used",
+    "explanation": "The refactor renamed the variable 'output' to 'output_path' in the file opening statement, but 'output_path' is not defined in this scope. This will raise a NameError at runtime when the function is called with a path string, breaking the write functionality.",
+    "suggested_fix": "Replace 'output_path' with the original variable name 'output' or define 'output_path' appropriately. For example:\n```python\nwith open(output, 'a') as output_file:\n    output_file.write(s)\n```",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "pysnooper/pysnooper.py",
+     "line": 26,
+     "severity": "high",
+     "title": "Undefined variable `output_path` used in file write",
+     "explanation": "The refactor changed the variable name from `output` to `output_path` in the `open` call, but `output_path` is not defined in this scope. This will raise a NameError at runtime when `get_write_function` is called with a path string. No test in this diff exercises this failure path, so the bug is untested.",
+     "suggested_fix": "Replace `output_path` with the original `output` variable: `with open(output, 'a') as output_file:`",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "pysnooper/pysnooper.py",
+    "line": 26,
+    "severity": "high",
+    "title": "Undefined variable `output_path` used in file write",
+    "explanation": "The refactor changed the variable name from `output` to `output_path` in the `open` call, but `output_path` is not defined in this scope. This will raise a NameError at runtime when `get_write_function` is called with a path string. No test in this diff exercises this failure path, so the bug is untested.",
+    "suggested_fix": "Replace `output_path` with the original `output` variable: `with open(output, 'a') as output_file:`",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pysnooper/pysnooper.py",
+    "line": 26,
+    "severity": "high",
+    "title": "Undefined variable 'output_path' used",
+    "explanation": "The refactor renamed the variable 'output' to 'output_path' in the file opening statement, but 'output_path' is not defined in this scope. This will raise a NameError at runtime when the function is called with a path string, breaking the write functionality.",
+    "suggested_fix": "Replace 'output_path' with the original variable name 'output' or define 'output_path' appropriately. For example:\n```python\nwith open(output, 'a') as output_file:\n    output_file.write(s)\n```",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 668,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 758,
+     "output_tokens": 198,
+     "cost_usd": 0.0002325
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59409,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4819,
+     "output_tokens": 690,
+     "cost_usd": 0.00113685
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5577,
+   "output_tokens": 888,
+   "cost_usd": 0.00136935
+  },
+  "cost_inr": 0.1219,
+  "duration_ms": 60078,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 467.16
+ }
+}

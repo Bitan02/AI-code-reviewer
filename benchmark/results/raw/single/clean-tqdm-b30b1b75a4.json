@@ -1,0 +1,165 @@
+{
+ "case_id": "clean-tqdm-b30b1b75a4",
+ "variant": "single",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "dfb02ae5cf3d",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 127,
+    "severity": "low",
+    "title": "New numeric\u2011string handling path lacks tests",
+    "explanation": "The added try/except block introduces a new branch that handles numeric strings differently from the previous implementation. No tests are present in this diff to verify that numeric strings (e.g., \"100\", \"100px\", \"100 \") are correctly transformed to a valid CSS width.",
+    "suggested_fix": "Add unit tests covering various `ncols` inputs: numeric strings, strings with trailing whitespace, already\u2011pixel strings, percentage strings, and non\u2011numeric values.",
+    "confidence": 0.85,
+    "id": "u1-single-1",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 128,
+    "severity": "medium",
+    "title": "Potential malformed width string when ncols contains whitespace",
+    "explanation": "The new logic converts any string that `int()` can parse (e.g., \"100 \" with trailing spaces) to an integer and then appends \"px\" to the original string. This results in a width value like \"100 px\" (note the space before \"px\"), which is not a valid CSS length and may cause the widget layout to break.",
+    "suggested_fix": "Strip whitespace before appending \"px\":\n```python\nncols = ncols.strip()\nint_ncols = int(ncols)\nif int_ncols > 0:\n    ncols = f\"{int_ncols}px\"\n```",
+    "confidence": 0.78,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 128,
+    "severity": "medium",
+    "title": "Potential malformed width string when ncols contains whitespace",
+    "explanation": "The new logic converts any string that `int()` can parse (e.g., \"100 \" with trailing spaces) to an integer and then appends \"px\" to the original string. This results in a width value like \"100 px\" (note the space before \"px\"), which is not a valid CSS length and may cause the widget layout to break.",
+    "suggested_fix": "Strip whitespace before appending \"px\":\n```python\nncols = ncols.strip()\nint_ncols = int(ncols)\nif int_ncols > 0:\n    ncols = f\"{int_ncols}px\"\n```",
+    "confidence": 0.78,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 127,
+    "severity": "low",
+    "title": "New numeric\u2011string handling path lacks tests",
+    "explanation": "The added try/except block introduces a new branch that handles numeric strings differently from the previous implementation. No tests are present in this diff to verify that numeric strings (e.g., \"100\", \"100px\", \"100 \") are correctly transformed to a valid CSS width.",
+    "suggested_fix": "Add unit tests covering various `ncols` inputs: numeric strings, strings with trailing whitespace, already\u2011pixel strings, percentage strings, and non\u2011numeric values.",
+    "confidence": 0.85,
+    "id": "u1-single-1",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 2328,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1525,
+     "output_tokens": 984,
+     "cost_usd": 0.0008191499999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1525,
+   "output_tokens": 984,
+   "cost_usd": 0.0008191499999999999
+  },
+  "cost_inr": 0.0729,
+  "duration_ms": 2329,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 0.0
+ }
+}

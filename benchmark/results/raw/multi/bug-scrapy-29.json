@@ -1,0 +1,204 @@
+{
+ "case_id": "bug-scrapy-29",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "ffa4aff64c6a",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the request_httprepr function to always include a Host header using the parsed hostname directly, removing the previous fallback to an empty string. This change aims to ensure the Host header reflects the actual hostname from the URL. However, it introduces a potential risk when the hostname is missing, as the conversion may fail.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The new line uses to_bytes(parsed.hostname) without a fallback; if parsed.hostname is None this may raise an exception."
+   ]
+  },
+  "findings": [
+   {
+    "file": "scrapy/utils/request.py",
+    "line": 82,
+    "severity": "high",
+    "title": "Missing handling for None hostname causing exception",
+    "explanation": "The code now calls to_bytes(parsed.hostname) without checking if parsed.hostname is None. When the request URL lacks a hostname (e.g., a relative URL), parsed.hostname will be None and to_bytes will raise a TypeError, breaking request serialization.",
+    "suggested_fix": "Add a fallback for missing hostname, e.g.: s += b\"Host: \" + to_bytes(parsed.hostname or b'') + b\"\\r\\n\"",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "scrapy/utils/request.py",
+     "line": 82,
+     "severity": "high",
+     "title": "Missing test for handling of URLs without hostname",
+     "explanation": "The updated code always calls `to_bytes(parsed.hostname)` when building the Host header. If `parsed.hostname` is `None` (e.g., for URLs like `http:///path`), `to_bytes` will raise an exception. No test in this diff covers the case where the URL lacks a hostname, so the new failure mode is untested.",
+     "suggested_fix": "Add a test that creates a Request with a URL missing a hostname and verifies that `request_httprepr` either handles the situation gracefully (e.g., uses an empty string or raises a specific, documented exception) or that the function\u2019s behavior is defined. Alternatively, modify the code to provide a safe fallback, e.g., `to_bytes(parsed.hostname or '')`.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "scrapy/utils/request.py",
+     "line": 82,
+     "severity": "high",
+     "title": "Host header construction fails when URL lacks hostname",
+     "explanation": "The code now calls `to_bytes(parsed.hostname)` without a fallback. If the request URL does not contain a hostname (e.g., a relative URL or scheme-less URL), `parsed.hostname` will be `None`. Passing `None` to `to_bytes` will raise a TypeError, breaking request serialization and causing runtime errors.",
+     "suggested_fix": "Provide a safe fallback when hostname is missing, e.g.: `s += b\"Host: \" + to_bytes(parsed.hostname or \"\") + b\"\\r\\n\"` or raise a clear error after validating the URL.",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "scrapy/utils/request.py",
+    "line": 82,
+    "severity": "high",
+    "title": "Missing handling for None hostname causing exception",
+    "explanation": "The code now calls to_bytes(parsed.hostname) without checking if parsed.hostname is None. When the request URL lacks a hostname (e.g., a relative URL), parsed.hostname will be None and to_bytes will raise a TypeError, breaking request serialization.",
+    "suggested_fix": "Add a fallback for missing hostname, e.g.: s += b\"Host: \" + to_bytes(parsed.hostname or b'') + b\"\\r\\n\"",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "scrapy/utils/request.py",
+    "line": 82,
+    "severity": "high",
+    "title": "Missing test for handling of URLs without hostname",
+    "explanation": "The updated code always calls `to_bytes(parsed.hostname)` when building the Host header. If `parsed.hostname` is `None` (e.g., for URLs like `http:///path`), `to_bytes` will raise an exception. No test in this diff covers the case where the URL lacks a hostname, so the new failure mode is untested.",
+    "suggested_fix": "Add a test that creates a Request with a URL missing a hostname and verifies that `request_httprepr` either handles the situation gracefully (e.g., uses an empty string or raises a specific, documented exception) or that the function\u2019s behavior is defined. Alternatively, modify the code to provide a safe fallback, e.g., `to_bytes(parsed.hostname or '')`.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "scrapy/utils/request.py",
+    "line": 82,
+    "severity": "high",
+    "title": "Host header construction fails when URL lacks hostname",
+    "explanation": "The code now calls `to_bytes(parsed.hostname)` without a fallback. If the request URL does not contain a hostname (e.g., a relative URL or scheme-less URL), `parsed.hostname` will be `None`. Passing `None` to `to_bytes` will raise a TypeError, breaking request serialization and causing runtime errors.",
+    "suggested_fix": "Provide a safe fallback when hostname is missing, e.g.: `s += b\"Host: \" + to_bytes(parsed.hostname or \"\") + b\"\\r\\n\"` or raise a clear error after validating the URL.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 788,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 833,
+     "output_tokens": 213,
+     "cost_usd": 0.00025275
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60043,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5183,
+     "output_tokens": 841,
+     "cost_usd": 0.00128205
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6016,
+   "output_tokens": 1054,
+   "cost_usd": 0.0015348
+  },
+  "cost_inr": 0.1366,
+  "duration_ms": 60832,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.22,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 526.38
+ }
+}

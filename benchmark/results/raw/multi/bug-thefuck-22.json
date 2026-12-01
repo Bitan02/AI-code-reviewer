@@ -1,0 +1,205 @@
+{
+ "case_id": "bug-thefuck-22",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "76f74787cecf",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch simplifies the `_realise` method in `SortedCorrectedCommandsSequence` by removing an unnecessary conditional and always recomputing the command list, then updating the cache. This aims to streamline command sorting but introduces a potential risk when the cache is empty.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The new implementation of `_realise` assumes `self._cached` is non\u2011empty and accesses `self._cached[0]` without checking, which could raise an IndexError if `_cached` is empty.",
+    "Removal of the conditional `if self._cached:` changes the control flow and may affect caching semantics."
+   ]
+  },
+  "findings": [
+   {
+    "file": "thefuck/types.py",
+    "line": 85,
+    "severity": "high",
+    "title": "Potential IndexError due to unchecked access of self._cached[0]",
+    "explanation": "The new implementation of `_realise` always executes `self._cached = [self._cached[0]] + sorted(...)` without verifying that `self._cached` contains any elements. If `_cached` is empty, accessing `self._cached[0]` will raise an `IndexError`, breaking the command sequence handling.",
+    "suggested_fix": "Add a guard to handle the empty cache case, e.g.:\\n```python\\nif self._cached:\\n    prefix = [self._cached[0]]\\nelse:\\n    prefix = []\\nself._cached = prefix + sorted(commands, key=lambda c: c.priority)\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "thefuck/types.py",
+     "line": 85,
+     "severity": "high",
+     "title": "Potential IndexError when cache is empty",
+     "explanation": "The updated `_realise` method always accesses `self._cached[0]` without checking if `_cached` is non\u2011empty. If `_cached` is empty, this will raise an IndexError, a new behavior not covered by tests.",
+     "suggested_fix": "Add a guard to handle an empty cache, e.g., `if self._cached: prefix = [self._cached[0]] else: prefix = []` and then set `self._cached = prefix + sorted(commands, key=...)`.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "thefuck/types.py",
+     "line": 85,
+     "severity": "high",
+     "title": "IndexError when cache is empty",
+     "explanation": "The new implementation of `_realise` unconditionally accesses `self._cached[0]` while building the new cache list. If `self._cached` is empty (e.g., before any commands have been cached), this will raise an `IndexError`, breaking the method and any callers that rely on it.",
+     "suggested_fix": "Add a guard to handle the empty cache case, e.g.,\n```python\nif self._cached:\n    base = [self._cached[0]]\nelse:\n    base = []\nself._cached = base + sorted(commands, key=lambda c: c.priority)\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "thefuck/types.py",
+    "line": 85,
+    "severity": "high",
+    "title": "Potential IndexError due to unchecked access of self._cached[0]",
+    "explanation": "The new implementation of `_realise` always executes `self._cached = [self._cached[0]] + sorted(...)` without verifying that `self._cached` contains any elements. If `_cached` is empty, accessing `self._cached[0]` will raise an `IndexError`, breaking the command sequence handling.",
+    "suggested_fix": "Add a guard to handle the empty cache case, e.g.:\\n```python\\nif self._cached:\\n    prefix = [self._cached[0]]\\nelse:\\n    prefix = []\\nself._cached = prefix + sorted(commands, key=lambda c: c.priority)\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "thefuck/types.py",
+    "line": 85,
+    "severity": "high",
+    "title": "Potential IndexError when cache is empty",
+    "explanation": "The updated `_realise` method always accesses `self._cached[0]` without checking if `_cached` is non\u2011empty. If `_cached` is empty, this will raise an IndexError, a new behavior not covered by tests.",
+    "suggested_fix": "Add a guard to handle an empty cache, e.g., `if self._cached: prefix = [self._cached[0]] else: prefix = []` and then set `self._cached = prefix + sorted(commands, key=...)`.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "thefuck/types.py",
+    "line": 85,
+    "severity": "high",
+    "title": "IndexError when cache is empty",
+    "explanation": "The new implementation of `_realise` unconditionally accesses `self._cached[0]` while building the new cache list. If `self._cached` is empty (e.g., before any commands have been cached), this will raise an `IndexError`, breaking the method and any callers that rely on it.",
+    "suggested_fix": "Add a guard to handle the empty cache case, e.g.,\n```python\nif self._cached:\n    base = [self._cached[0]]\nelse:\n    base = []\nself._cached = base + sorted(commands, key=lambda c: c.priority)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1107,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 895,
+     "output_tokens": 255,
+     "cost_usd": 0.00028725
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60331,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5523,
+     "output_tokens": 928,
+     "cost_usd": 0.0013852500000000002
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6418,
+   "output_tokens": 1183,
+   "cost_usd": 0.0016725000000000002
+  },
+  "cost_inr": 0.1489,
+  "duration_ms": 61438,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.89,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 585.27
+ }
+}

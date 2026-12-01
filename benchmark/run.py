@@ -151,4 +151,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from reviewbot.log import utf8_console
+
+    utf8_console()
     raise SystemExit(main())

@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-tqdm-8",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "05c48d389372",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "This change corrects a variable naming mistake in the tqdm progress bar formatting logic. It replaces the incorrect references to `l_bar_user` and `r_bar_user` with the proper `l_bar` and `r_bar` variables, ensuring the bar components are formatted correctly. The fix addresses a potential runtime error or malformed bar display.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The variable name change affects how the left and right parts of the progress bar are formatted; ensure the new names exist in the scope and produce the intended output."
+   ]
+  },
+  "findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 225,
+    "severity": "critical",
+    "title": "NameError due to incorrect variable usage after rename",
+    "explanation": "The code attempts to call `l_bar.format(**bar_args)` and `r_bar.format(**bar_args)`, but the variables `l_bar` and `r_bar` have not been defined at this point. The split operation earlier assigns to `l_bar_user` and `r_bar_user`. The original line correctly used those variables. The new line will raise a NameError at runtime, breaking progress bar formatting.",
+    "suggested_fix": "Replace the line with the original correct usage:\n```python\nl_bar, r_bar = l_bar_user.format(**bar_args), r_bar_user.format(**bar_args)\n```",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "tqdm/_tqdm.py",
+     "line": 225,
+     "severity": "high",
+     "title": "Missing test for NameError due to undefined variable after rename",
+     "explanation": "The change replaces `l_bar_user.format(**bar_args)` with `l_bar.format(**bar_args)`, but `l_bar` is not defined at that point (it is being assigned). This will raise a NameError when `'{bar}'` is present in the format string. No test in this diff exercises this failure path, so the regression is untested.",
+     "suggested_fix": "Use the originally split variables: `l_bar, r_bar = l_bar_user.format(**bar_args), r_bar_user.format(**bar_args)` or rename the split variables accordingly.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 225,
+    "severity": "high",
+    "title": "Missing test for NameError due to undefined variable after rename",
+    "explanation": "The change replaces `l_bar_user.format(**bar_args)` with `l_bar.format(**bar_args)`, but `l_bar` is not defined at that point (it is being assigned). This will raise a NameError when `'{bar}'` is present in the format string. No test in this diff exercises this failure path, so the regression is untested.",
+    "suggested_fix": "Use the originally split variables: `l_bar, r_bar = l_bar_user.format(**bar_args), r_bar_user.format(**bar_args)` or rename the split variables accordingly.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 225,
+    "severity": "critical",
+    "title": "NameError due to incorrect variable usage after rename",
+    "explanation": "The code attempts to call `l_bar.format(**bar_args)` and `r_bar.format(**bar_args)`, but the variables `l_bar` and `r_bar` have not been defined at this point. The split operation earlier assigns to `l_bar_user` and `r_bar_user`. The original line correctly used those variables. The new line will raise a NameError at runtime, breaking progress bar formatting.",
+    "suggested_fix": "Replace the line with the original correct usage:\n```python\nl_bar, r_bar = l_bar_user.format(**bar_args), r_bar_user.format(**bar_args)\n```",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 936,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 852,
+     "output_tokens": 243,
+     "cost_usd": 0.0002736
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 58873,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5279,
+     "output_tokens": 868,
+     "cost_usd": 0.00131265
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6131,
+   "output_tokens": 1111,
+   "cost_usd": 0.00158625
+  },
+  "cost_inr": 0.1412,
+  "duration_ms": 59809,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.46,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1334.72
+ }
+}

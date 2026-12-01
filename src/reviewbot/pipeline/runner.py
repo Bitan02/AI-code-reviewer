@@ -68,6 +68,7 @@ class RunState:
     run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     nonce: str = field(default_factory=new_nonce)
     started: float = field(default_factory=time.monotonic)
+    pacing_wait_at_start: float = 0.0  # the pacer can be shared across runs
     plan: ReviewPlan | None = None
     units_to_review: list[ReviewUnit] = field(default_factory=list)
     intent: IntentSummary | None = None
@@ -357,7 +358,8 @@ async def run_review(
     pr_body: str = "",
 ) -> ReviewResult:
     state = RunState(diff_text=diff_text, pr_title=pr_title, pr_body=pr_body,
-                     config=config or ReviewConfig())
+                     config=config or ReviewConfig(),
+                     pacing_wait_at_start=deps.pacer.total_wait_s)
     log.log("run_start", run_id=state.run_id, model=f"{deps.client.provider}:"
             f"{deps.client.model}", cap_usd=round(deps.budget.cap_usd, 4))
 
@@ -415,7 +417,8 @@ def _build_result(state: RunState, deps: Deps) -> ReviewResult:
         duration_ms=int((time.monotonic() - state.started) * 1000),
         llm_attempts=state.llm_attempts,
         llm_reasks=state.llm_reasks,
-        pacing_wait_s=round(deps.pacer.total_wait_s, 2),
+        # This run's own waiting only: a shared pacer's total covers earlier runs too.
+        pacing_wait_s=round(deps.pacer.total_wait_s - state.pacing_wait_at_start, 2),
         settings=dict(state.config.model_dump()),
     )
 

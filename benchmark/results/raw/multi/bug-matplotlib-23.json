@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-matplotlib-23",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "44d45136e897",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies the axis view limit calculation in `_AxesBase` by applying the inverse transformation to the data limits instead of the forward transformation. This change corrects how the data limits are mapped to display coordinates, likely fixing an issue with incorrect axis scaling.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Use of `x_trf.inverted().transform` and `y_trf.inverted().transform` instead of the original forward transform may affect coordinate calculations and view limits."
+   ]
+  },
+  "findings": [
+   {
+    "file": "lib/matplotlib/axes/_base.py",
+    "line": 1510,
+    "severity": "high",
+    "title": "Incorrect use of inverted transform for data limits",
+    "explanation": "The code now applies `x_trf.inverted().transform` and `y_trf.inverted().transform` to `dL.intervalx` and `dL.intervaly`, which are already in data coordinates. The inverted transform expects display coordinates and returns data coordinates, so applying it to data limits yields incorrect values, breaking axis view limit calculations.",
+    "suggested_fix": "Replace the inverted transforms with the original forward transforms:\n```python\nx0, x1 = map(x_trf.transform, dL.intervalx)\ny0, y1 = map(y_trf.transform, dL.intervaly)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "lib/matplotlib/axes/_base.py",
+     "line": 1510,
+     "severity": "medium",
+     "title": "Missing test for non-invertible axis transforms",
+     "explanation": "The code now calls `x_trf.inverted().transform` and `y_trf.inverted().transform`. If the axis transform is not invertible (e.g., a log scale with non\u2011positive limits or a custom transform without an inverse), `inverted()` will raise an exception. The diff does not add tests exercising such edge cases, so a failure could go unnoticed.",
+     "suggested_fix": "Add tests that create an Axes with a non\u2011invertible transform (e.g., a LogScale with limits crossing zero) and verify that the method either handles the situation gracefully or raises the expected exception.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "lib/matplotlib/axes/_base.py",
+    "line": 1510,
+    "severity": "medium",
+    "title": "Missing test for non-invertible axis transforms",
+    "explanation": "The code now calls `x_trf.inverted().transform` and `y_trf.inverted().transform`. If the axis transform is not invertible (e.g., a log scale with non\u2011positive limits or a custom transform without an inverse), `inverted()` will raise an exception. The diff does not add tests exercising such edge cases, so a failure could go unnoticed.",
+    "suggested_fix": "Add tests that create an Axes with a non\u2011invertible transform (e.g., a LogScale with limits crossing zero) and verify that the method either handles the situation gracefully or raises the expected exception.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/axes/_base.py",
+    "line": 1510,
+    "severity": "high",
+    "title": "Incorrect use of inverted transform for data limits",
+    "explanation": "The code now applies `x_trf.inverted().transform` and `y_trf.inverted().transform` to `dL.intervalx` and `dL.intervaly`, which are already in data coordinates. The inverted transform expects display coordinates and returns data coordinates, so applying it to data limits yields incorrect values, breaking axis view limit calculations.",
+    "suggested_fix": "Replace the inverted transforms with the original forward transforms:\n```python\nx0, x1 = map(x_trf.transform, dL.intervalx)\ny0, y1 = map(y_trf.transform, dL.intervaly)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1540,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 930,
+     "output_tokens": 161,
+     "cost_usd": 0.0002361
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 58665,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5519,
+     "output_tokens": 802,
+     "cost_usd": 0.00130905
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6449,
+   "output_tokens": 963,
+   "cost_usd": 0.00154515
+  },
+  "cost_inr": 0.1375,
+  "duration_ms": 60206,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.32,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1392.04
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "case_id": "bug-tornado-2",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "f0f8bc4e78b9",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change simplifies the condition that enables chunked output for HTTP/1.1 requests. Previously, chunking was allowed only when the Transfer-Encoding header was absent or set to \"chunked\"; now it is allowed whenever the Transfer-Encoding header is absent, regardless of its value. This adjustment likely aims to correct or streamline request body handling, but it alters how Transfer-Encoding values are interpreted.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Modified chunked transfer-encoding decision logic in HTTP1Connection",
+    "Potential impact on handling of request bodies without explicit Transfer-Encoding"
+   ]
+  },
+  "findings": [
+   {
+    "file": "tornado/http1connection.py",
+    "line": 393,
+    "severity": "medium",
+    "title": "Chunked output enabled even when Transfer-Encoding is set to a non-chunked value",
+    "explanation": "The updated condition now enables `_chunking_output` for request methods POST/PUT/PATCH when `Content-Length` is missing and *any* `Transfer-Encoding` header is present, regardless of its value. Previously, chunking was only allowed if the header was absent or explicitly set to \"chunked\". This change introduces a new behavior that is not exercised by tests in this diff, potentially causing incorrect handling of requests with other transfer encodings (e.g., \"gzip\").",
+    "suggested_fix": "Add a test case that sends a POST request with a non-chunked Transfer-Encoding header (e.g., \"gzip\") and verifies that `_chunking_output` is not enabled, or adjust the logic to retain the original check if that behavior is required.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "tornado/http1connection.py",
+     "line": 393,
+     "severity": "medium",
+     "title": "Incorrect chunking condition disables valid \"chunked\" Transfer-Encoding",
+     "explanation": "The original logic enabled chunked output when the Transfer-Encoding header was absent **or** set to \"chunked\". The refactor changed this to only allow chunking when the header is absent, removing the check for the \"chunked\" value. As a result, legitimate requests that include \"Transfer-Encoding: chunked\" will no longer have chunked output enabled, breaking correct HTTP/1.1 behavior.",
+     "suggested_fix": "Restore the original condition by allowing chunking when the header is absent **or** equals \"chunked\":\n```python\nself._chunking_output = (\n    start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n    and \"Content-Length\" not in headers\n    and (\n        \"Transfer-Encoding\" not in headers\n        or headers[\"Transfer-Encoding\"].lower() == \"chunked\"\n    )\n)\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "tornado/http1connection.py",
+     "line": 393,
+     "severity": "high",
+     "title": "Relaxed Transfer-Encoding check enables potential HTTP request smuggling",
+     "explanation": "The original logic only enabled chunked output when the Transfer-Encoding header was absent or explicitly set to \"chunked\". The new logic enables chunked output whenever the Transfer-Encoding header is absent, ignoring cases where the header is present with a non\u2011chunked value (e.g., \"gzip\"). This can cause the server to send a chunked request body while the client expects a different encoding, creating ambiguity that attackers can exploit for HTTP request smuggling attacks.",
+     "suggested_fix": "Restore the original check to ensure chunked output is only used when Transfer-Encoding is absent or explicitly \"chunked\":\n```python\nself._chunking_output = (\n    start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n    and \"Content-Length\" not in headers\n    and (\n        \"Transfer-Encoding\" not in headers\n        or headers[\"Transfer-Encoding\"].lower() == \"chunked\"\n    )\n)\n```",
+     "confidence": 0.92,
+     "id": "u1-security-0",
+     "category": "security",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "tornado/http1connection.py",
+    "line": 393,
+    "severity": "high",
+    "title": "Relaxed Transfer-Encoding check enables potential HTTP request smuggling",
+    "explanation": "The original logic only enabled chunked output when the Transfer-Encoding header was absent or explicitly set to \"chunked\". The new logic enables chunked output whenever the Transfer-Encoding header is absent, ignoring cases where the header is present with a non\u2011chunked value (e.g., \"gzip\"). This can cause the server to send a chunked request body while the client expects a different encoding, creating ambiguity that attackers can exploit for HTTP request smuggling attacks.",
+    "suggested_fix": "Restore the original check to ensure chunked output is only used when Transfer-Encoding is absent or explicitly \"chunked\":\n```python\nself._chunking_output = (\n    start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n    and \"Content-Length\" not in headers\n    and (\n        \"Transfer-Encoding\" not in headers\n        or headers[\"Transfer-Encoding\"].lower() == \"chunked\"\n    )\n)\n```",
+    "confidence": 0.92,
+    "id": "u1-security-0",
+    "category": "security",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tornado/http1connection.py",
+    "line": 393,
+    "severity": "medium",
+    "title": "Chunked output enabled even when Transfer-Encoding is set to a non-chunked value",
+    "explanation": "The updated condition now enables `_chunking_output` for request methods POST/PUT/PATCH when `Content-Length` is missing and *any* `Transfer-Encoding` header is present, regardless of its value. Previously, chunking was only allowed if the header was absent or explicitly set to \"chunked\". This change introduces a new behavior that is not exercised by tests in this diff, potentially causing incorrect handling of requests with other transfer encodings (e.g., \"gzip\").",
+    "suggested_fix": "Add a test case that sends a POST request with a non-chunked Transfer-Encoding header (e.g., \"gzip\") and verifies that `_chunking_output` is not enabled, or adjust the logic to retain the original check if that behavior is required.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tornado/http1connection.py",
+    "line": 393,
+    "severity": "medium",
+    "title": "Incorrect chunking condition disables valid \"chunked\" Transfer-Encoding",
+    "explanation": "The original logic enabled chunked output when the Transfer-Encoding header was absent **or** set to \"chunked\". The refactor changed this to only allow chunking when the header is absent, removing the check for the \"chunked\" value. As a result, legitimate requests that include \"Transfer-Encoding: chunked\" will no longer have chunked output enabled, breaking correct HTTP/1.1 behavior.",
+    "suggested_fix": "Restore the original condition by allowing chunking when the header is absent **or** equals \"chunked\":\n```python\nself._chunking_output = (\n    start_line.method in (\"POST\", \"PUT\", \"PATCH\")\n    and \"Content-Length\" not in headers\n    and (\n        \"Transfer-Encoding\" not in headers\n        or headers[\"Transfer-Encoding\"].lower() == \"chunked\"\n    )\n)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1012,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 890,
+     "output_tokens": 218,
+     "cost_usd": 0.0002643
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60565,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5459,
+     "output_tokens": 1259,
+     "cost_usd": 0.0015742500000000001
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6349,
+   "output_tokens": 1477,
+   "cost_usd": 0.00183855
+  },
+  "cost_inr": 0.1636,
+  "duration_ms": 61577,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.96,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 634.02
+ }
+}

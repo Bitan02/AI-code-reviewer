@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-spacy-10",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "ed90ce6adc96",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change deletes the definition of error code E171 from spacy/errors.py, which previously described an invalid on_match callback argument for Matcher.add. This appears to be a cleanup or refactor to remove an unused or obsolete error message.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removal of error code E171 may break code that references this specific error message",
+    "Potential impact on documentation or tests that expect E171 to exist"
+   ]
+  },
+  "findings": [
+   {
+    "file": "spacy/errors.py",
+    "line": 476,
+    "severity": "high",
+    "title": "Removed error code E171 may cause AttributeError",
+    "explanation": "The diff deletes the definition of error code E171 from the Errors class. Other parts of the codebase (e.g., Matcher.add) reference Errors.E171 to raise a specific error. Removing the attribute means that any call to Errors.E171 will raise an AttributeError at runtime, breaking functionality that expects this error code.",
+    "suggested_fix": "Reintroduce the E171 definition in the Errors class, e.g.:\n    E171 = (\"Matcher.add received invalid on_match callback argument: expected callable or None, but got: {arg_type}\")",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "spacy/errors.py",
+     "line": 476,
+     "severity": "medium",
+     "title": "Removed error code E171 may cause AttributeError",
+     "explanation": "The diff deletes the definition of error code E171 from the Errors class. Code that references Errors.E171 (e.g., raising this specific error) will now raise an AttributeError instead of the intended custom error, but no new test is added to verify this changed behavior. This untested change could break callers expecting the error code to exist.",
+     "suggested_fix": "Add a test that ensures accessing Errors.E171 raises an appropriate error or update the code to keep a placeholder for backward compatibility.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "spacy/errors.py",
+    "line": 476,
+    "severity": "medium",
+    "title": "Removed error code E171 may cause AttributeError",
+    "explanation": "The diff deletes the definition of error code E171 from the Errors class. Code that references Errors.E171 (e.g., raising this specific error) will now raise an AttributeError instead of the intended custom error, but no new test is added to verify this changed behavior. This untested change could break callers expecting the error code to exist.",
+    "suggested_fix": "Add a test that ensures accessing Errors.E171 raises an appropriate error or update the code to keep a placeholder for backward compatibility.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "spacy/errors.py",
+    "line": 476,
+    "severity": "high",
+    "title": "Removed error code E171 may cause AttributeError",
+    "explanation": "The diff deletes the definition of error code E171 from the Errors class. Other parts of the codebase (e.g., Matcher.add) reference Errors.E171 to raise a specific error. Removing the attribute means that any call to Errors.E171 will raise an AttributeError at runtime, breaking functionality that expects this error code.",
+    "suggested_fix": "Reintroduce the E171 definition in the Errors class, e.g.:\n    E171 = (\"Matcher.add received invalid on_match callback argument: expected callable or None, but got: {arg_type}\")",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 3419,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 902,
+     "output_tokens": 159,
+     "cost_usd": 0.0002307
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60205,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5387,
+     "output_tokens": 654,
+     "cost_usd": 0.00120045
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6289,
+   "output_tokens": 813,
+   "cost_usd": 0.00143115
+  },
+  "cost_inr": 0.1274,
+  "duration_ms": 63625,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 60.96,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 519.1
+ }
+}

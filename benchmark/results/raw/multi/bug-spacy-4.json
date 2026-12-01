@@ -1,0 +1,204 @@
+{
+ "case_id": "bug-spacy-4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "7032b79e5338",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the head index calculation in the CONLL-U to JSON converter. Previously, the code treated both \"0\" and \"_\" as special cases, assigning the token's own index as the head. The new logic only treats \"0\" as special, adjusting other values by subtracting one. This change aims to correct head indexing behavior for tokens where the head field is not \"0\".",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The conditional logic for computing the token head index has been altered; ensure the new handling of head values (especially '_' and other non\u2011numeric cases) is correct."
+   ]
+  },
+  "findings": [
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 73,
+    "severity": "high",
+    "title": "Missing test for '_' head value causing ValueError",
+    "explanation": "The updated logic treats only \"0\" as a special case and attempts to convert any other head value to int. Previously, \"_\" was also treated as special and returned the token's own index. With the new code, a head value of \"_\" will raise a ValueError when int(\"_\") is called, altering runtime behavior. No test in this diff verifies handling of '_' head values, so this regression is untested.",
+    "suggested_fix": "Add a test case where the head field is \"_\" to confirm the expected behavior (e.g., treat it like a root or assign id_), or adjust the code to handle non-numeric heads appropriately.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "spacy/cli/converters/conllu2json.py",
+     "line": 79,
+     "severity": "medium",
+     "title": "Bare except clause catches all exceptions",
+     "explanation": "The code uses a bare `except:` which catches all exception types, including system-exiting ones like KeyboardInterrupt and SystemExit. This can hide unexpected failures and make debugging harder. It also violates proper error handling practices.",
+     "suggested_fix": "Replace the bare except with an explicit exception type, e.g., `except Exception:` to avoid catching system-exiting exceptions.",
+     "confidence": 0.95,
+     "id": "u1-error_handling-0",
+     "category": "error_handling",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "invalid_location"
+   },
+   {
+    "finding": {
+     "file": "spacy/cli/converters/conllu2json.py",
+     "line": 73,
+     "severity": "high",
+     "title": "Incorrect handling of '_' head value causing ValueError",
+     "explanation": "The original code treated both \"0\" and \"_\" as special cases, assigning the token's own index as the head. The new logic only checks for \"0\", so when the head field is \"_\" the expression int(head) is evaluated, which raises a ValueError because \"_\" cannot be converted to int. This will break parsing of valid CONLL-U files that use \"_\" for undefined heads.",
+     "suggested_fix": "Restore the original check for both \"0\" and \"_\":\n```python\nhead = (int(head) - 1) if head not in [\"0\", \"_\"] else id_\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 79,
+    "severity": "medium",
+    "title": "Bare except clause catches all exceptions",
+    "explanation": "The code uses a bare `except:` which catches all exception types, including system-exiting ones like KeyboardInterrupt and SystemExit. This can hide unexpected failures and make debugging harder. It also violates proper error handling practices.",
+    "suggested_fix": "Replace the bare except with an explicit exception type, e.g., `except Exception:` to avoid catching system-exiting exceptions.",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 73,
+    "severity": "high",
+    "title": "Missing test for '_' head value causing ValueError",
+    "explanation": "The updated logic treats only \"0\" as a special case and attempts to convert any other head value to int. Previously, \"_\" was also treated as special and returned the token's own index. With the new code, a head value of \"_\" will raise a ValueError when int(\"_\") is called, altering runtime behavior. No test in this diff verifies handling of '_' head values, so this regression is untested.",
+    "suggested_fix": "Add a test case where the head field is \"_\" to confirm the expected behavior (e.g., treat it like a root or assign id_), or adjust the code to handle non-numeric heads appropriately.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 73,
+    "severity": "high",
+    "title": "Incorrect handling of '_' head value causing ValueError",
+    "explanation": "The original code treated both \"0\" and \"_\" as special cases, assigning the token's own index as the head. The new logic only checks for \"0\", so when the head field is \"_\" the expression int(head) is evaluated, which raises a ValueError because \"_\" cannot be converted to int. This will break parsing of valid CONLL-U files that use \"_\" for undefined heads.",
+    "suggested_fix": "Restore the original check for both \"0\" and \"_\":\n```python\nhead = (int(head) - 1) if head not in [\"0\", \"_\"] else id_\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1030,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 895,
+     "output_tokens": 257,
+     "cost_usd": 0.00028845
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60239,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5467,
+     "output_tokens": 1050,
+     "cost_usd": 0.0014500499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6362,
+   "output_tokens": 1307,
+   "cost_usd": 0.0017384999999999998
+  },
+  "cost_inr": 0.1547,
+  "duration_ms": 61270,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.5,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1108.59
+ }
+}

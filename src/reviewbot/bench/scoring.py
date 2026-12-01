@@ -4,7 +4,9 @@ Definitions (these are the numbers in the README, so they must be exact):
 - Final findings: the saved *raw* findings re-aggregated offline with a given confidence
   threshold (0.6 = "filter on", 0.0 = "filter off") and the same cap. Re-aggregating offline
   is what makes the filter ablation free.
-- Near truth: same file, and the finding's line within ±3 of any truth line.
+- Near truth: same file, and the finding's line within ±3 of any truth line. On this
+  benchmark's small diffs (median 7 commentable lines) ±3 covers most of the diff, so
+  "located" is weak on its own; exact-line hits are reported too, and the judge decides.
 - Caught bug: at least one final finding is near truth AND the judge says its explanation
   matches the real bug. (Near truth alone is reported too, as "located".)
 - False alarms per clean PR: final findings on clean cases / number of clean cases. Every
@@ -68,6 +70,7 @@ class CaseOutcome:
     complete: bool
     findings: int
     located: bool
+    exact_line: bool  # some finding sits exactly on a truth line
     caught: bool
     matched_findings: int
     cost_inr: float
@@ -82,7 +85,8 @@ def score_case(case: BenchCase, findings: list[Finding], verdicts: dict[str, boo
     matched = [f for f in near if verdicts.get(finding_key(case.id, f)) is True]
     return CaseOutcome(
         case_id=case.id, kind=case.kind, complete=complete, findings=len(findings),
-        located=bool(near), caught=bool(matched), matched_findings=len(matched),
+        located=bool(near), exact_line=any(f.line in case.truth_lines for f in near),
+        caught=bool(matched), matched_findings=len(matched),
         cost_inr=cost_inr, duration_s=duration_s, pacing_wait_s=pacing_wait_s,
     )
 
@@ -100,6 +104,7 @@ def summarize(outcomes: list[CaseOutcome]) -> dict[str, float | int | list[float
         "clean_cases": len(cleans),
         "incomplete_cases": sum(not o.complete for o in outcomes),
         "bugs_located": sum(o.located for o in bugs),
+        "bugs_hit_exact_line": sum(o.exact_line for o in bugs),
         "bugs_caught": caught,
         "detection_rate": round(caught / len(bugs), 4) if bugs else 0.0,
         "detection_ci95": [round(lo, 4), round(hi, 4)],

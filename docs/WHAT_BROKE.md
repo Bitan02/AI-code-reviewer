@@ -102,3 +102,22 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   `--retry-incomplete`, which skips the 27 complete cases (no double spending) and re-runs
   only the incomplete ones. Asked the app to keep the machine awake for long runs.
   **Lesson:** resumability is what made a crash an inconvenience instead of a re-spend.
+
+- **2026-12-01 — Dry-running the evaluation on partial results exposed three problems.**
+  1. *Latency of -620 s:* the benchmark shares one pacer across cases, and each result
+     stored the pacer's running total of rate-limit waiting. **Fix:** each run records only
+     its own wait (regression test); the 42 already-saved results were corrected by
+     `benchmark/fix_pacing_wait.py` (running total → per-case difference, in file-write
+     order; original kept as `pacing_wait_s_cumulative_raw`).
+  2. *Confidence filter does nothing:* all 95 raw findings had confidence 0.7–1.0, so a 0.6
+     threshold never removes anything and an on/off ablation would be meaningless.
+     **Change:** report a threshold sweep (0 / 0.6 / 0.8 / 0.9 / 1.0) computed offline from
+     the same raw findings. Finding in itself: LLM self-reported confidence is uncalibrated.
+  3. *"Located within ±3 lines" is nearly trivial here:* median bug diff has only 7
+     commentable lines, and 79 of 94 findings sat exactly on a truth line. **Change:** also
+     report exact-line hits; the judge's verdict is what "caught" really rests on.
+  Plus the "₹" console crash again in a new script → moved the UTF-8 fix to a shared helper.
+
+- **2026-12-01 — Groq free tier daily cap stopped the benchmark half way.** ~200K tokens per
+  rolling 24 h; a multi-stage review uses ~7.3K tokens. The runner stopped cleanly (exit 4)
+  without saving the interrupted case; 40/80 multi-stage cases done.

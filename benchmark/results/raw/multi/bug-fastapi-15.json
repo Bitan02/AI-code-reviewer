@@ -1,0 +1,145 @@
+{
+ "case_id": "bug-fastapi-15",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "b0f8fb424d3d",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update removes the conditional handling for `routing.WebSocketRoute` within `APIRouter.include_router`, effectively stopping the automatic inclusion of WebSocket routes when routers are nested. This simplifies the router inclusion logic but could affect applications that rely on nested WebSocket routes.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removal of the block that adds WebSocket routes in APIRouter.include_router may break existing WebSocket integrations."
+   ]
+  },
+  "findings": [
+   {
+    "file": "fastapi/routing.py",
+    "line": 271,
+    "severity": "medium",
+    "title": "Removed WebSocketRoute inclusion not covered by tests",
+    "explanation": "The diff removes the block that automatically adds nested WebSocket routes when an APIRouter includes another router. No tests in this diff verify the behavior of include_router with WebSocket routes, so the change could break applications relying on nested WebSocket routes without being caught.",
+    "suggested_fix": "Add tests that include a router containing a WebSocketRoute into another router via include_router and assert that the WebSocket route is (or is not) registered as expected.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "fastapi/routing.py",
+    "line": 271,
+    "severity": "medium",
+    "title": "Removed WebSocketRoute inclusion not covered by tests",
+    "explanation": "The diff removes the block that automatically adds nested WebSocket routes when an APIRouter includes another router. No tests in this diff verify the behavior of include_router with WebSocket routes, so the change could break applications relying on nested WebSocket routes without being caught.",
+    "suggested_fix": "Add tests that include a router containing a WebSocketRoute into another router via include_router and assert that the WebSocket route is (or is not) registered as expected.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 863,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 786,
+     "output_tokens": 174,
+     "cost_usd": 0.00022229999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 58101,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4923,
+     "output_tokens": 458,
+     "cost_usd": 0.00101325
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5709,
+   "output_tokens": 632,
+   "cost_usd": 0.00123555
+  },
+  "cost_inr": 0.11,
+  "duration_ms": 58965,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.29,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1510.56
+ }
+}

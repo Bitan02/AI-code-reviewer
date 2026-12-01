@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-pandas-140",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "d25e8b8e4c40",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change refactors the construction of obj_cols by replacing a multi-line loop with a single list comprehension that filters column indices based on object dtype. This simplifies the code without altering its overall purpose of identifying object-dtype columns for later conversion.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Modified list comprehension that accesses result.dtypes[idx] directly instead of using .iloc, which could affect dtype retrieval semantics.",
+    "Potential impact on handling of object dtype columns if the dtype indexing behaves differently."
+   ]
+  },
+  "findings": [
+   {
+    "file": "pandas/core/groupby/generic.py",
+    "line": 1916,
+    "severity": "high",
+    "title": "Incorrect dtype lookup using positional integer on Series",
+    "explanation": "The refactor changed the dtype check from `result.dtypes.iloc[idx]` to `result.dtypes[idx]`. `result.dtypes` is a Series indexed by column names, so integer indexing performs label lookup, not positional lookup. This can raise a KeyError or return the wrong dtype when column names are integers or when the integer does not match a label, breaking the identification of object\u2011dtype columns.",
+    "suggested_fix": "Use positional indexing as before: `is_object_dtype(result.dtypes.iloc[idx])` or convert to a NumPy array: `is_object_dtype(result.dtypes.values[idx])`.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "pandas/core/groupby/generic.py",
+     "line": 1916,
+     "severity": "medium",
+     "title": "Changed dtype indexing may misinterpret integer as label",
+     "explanation": "The refactor replaces `result.dtypes.iloc[idx]` (positional access) with `result.dtypes[idx]`. For a DataFrame whose columns have non\u2011RangeIndex integer labels, `result.dtypes[idx]` performs label\u2011based lookup, which can return the wrong dtype or raise a KeyError, altering the set of object\u2011dtype columns processed. No test in this diff covers DataFrames with non\u2011default column indexes.",
+     "suggested_fix": "Use positional indexing consistently, e.g., `result.dtypes.iloc[idx]` or `result.dtypes.values[idx]`.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "pandas/core/groupby/generic.py",
+    "line": 1916,
+    "severity": "medium",
+    "title": "Changed dtype indexing may misinterpret integer as label",
+    "explanation": "The refactor replaces `result.dtypes.iloc[idx]` (positional access) with `result.dtypes[idx]`. For a DataFrame whose columns have non\u2011RangeIndex integer labels, `result.dtypes[idx]` performs label\u2011based lookup, which can return the wrong dtype or raise a KeyError, altering the set of object\u2011dtype columns processed. No test in this diff covers DataFrames with non\u2011default column indexes.",
+    "suggested_fix": "Use positional indexing consistently, e.g., `result.dtypes.iloc[idx]` or `result.dtypes.values[idx]`.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/groupby/generic.py",
+    "line": 1916,
+    "severity": "high",
+    "title": "Incorrect dtype lookup using positional integer on Series",
+    "explanation": "The refactor changed the dtype check from `result.dtypes.iloc[idx]` to `result.dtypes[idx]`. `result.dtypes` is a Series indexed by column names, so integer indexing performs label lookup, not positional lookup. This can raise a KeyError or return the wrong dtype when column names are integers or when the integer does not match a label, breaking the identification of object\u2011dtype columns.",
+    "suggested_fix": "Use positional indexing as before: `is_object_dtype(result.dtypes.iloc[idx])` or convert to a NumPy array: `is_object_dtype(result.dtypes.values[idx])`.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 722,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 817,
+     "output_tokens": 176,
+     "cost_usd": 0.00022815
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59913,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5095,
+     "output_tokens": 894,
+     "cost_usd": 0.00130065
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5912,
+   "output_tokens": 1070,
+   "cost_usd": 0.0015287999999999999
+  },
+  "cost_inr": 0.1361,
+  "duration_ms": 60636,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.47,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 290.56
+ }
+}

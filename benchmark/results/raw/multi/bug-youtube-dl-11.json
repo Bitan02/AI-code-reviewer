@@ -1,0 +1,202 @@
+{
+ "case_id": "bug-youtube-dl-11",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "6765cf826b6f",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update adjusts the `str_to_int` utility to explicitly return `None` when the input is `None`, instead of attempting to process it. This prevents errors when `None` values are passed to the function. The change aims to make integer parsing more robust and avoid unexpected exceptions.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modified `str_to_int` function: added early return for `None` inputs.",
+    "Potential impact on callers expecting original behavior when non-string types are passed."
+   ]
+  },
+  "findings": [
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 3520,
+    "severity": "high",
+    "title": "Removed type check breaks non-string inputs",
+    "explanation": "The original implementation returned the input unchanged when it was not a string (e.g., an int). The diff removes this isinstance check, so non-string values now flow into `re.sub`, which expects a string and will raise a TypeError. This changes the function's contract and can cause runtime errors for callers that relied on the previous behavior.",
+    "suggested_fix": "Re\u2011introduce the type check before the new None handling, e.g.:\n```python\nif int_str is None:\n    return None\nif not isinstance(int_str, compat_str):\n    return int_str\nint_str = re.sub(r'[,\\.\\+]', '', int_str)\nreturn int(int_str)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 3522,
+    "severity": "high",
+    "title": "Missing type check leads to uncaught TypeError",
+    "explanation": "After the change, `str_to_int` only checks for `None` but no longer verifies that `int_str` is a string. If a caller passes a non\u2011string, non\u2011None value (e.g., an int or other object), `re.sub` will raise a TypeError because it expects a string or bytes-like object. This uncaught exception breaks error handling and can crash the program.",
+    "suggested_fix": "Restore the original type guard or add a similar check, e.g.:\\n```python\\nif int_str is None:\\n    return None\\nif not isinstance(int_str, compat_str):\\n    return int_str\\nint_str = re.sub(r'[\\,\\.\\+]', '', int_str)\\nreturn int(int_str)\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "youtube_dl/utils.py",
+     "line": 3522,
+     "severity": "low",
+     "title": "Missing test for None input handling in str_to_int",
+     "explanation": "The recent change adds an early return of None when `int_str` is None. No test in this diff verifies that `str_to_int(None)` returns None, so this new behavior is untested.",
+     "suggested_fix": "Add a unit test that calls `str_to_int(None)` and asserts the result is None.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 3522,
+    "severity": "low",
+    "title": "Missing test for None input handling in str_to_int",
+    "explanation": "The recent change adds an early return of None when `int_str` is None. No test in this diff verifies that `str_to_int(None)` returns None, so this new behavior is untested.",
+    "suggested_fix": "Add a unit test that calls `str_to_int(None)` and asserts the result is None.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 3522,
+    "severity": "high",
+    "title": "Missing type check leads to uncaught TypeError",
+    "explanation": "After the change, `str_to_int` only checks for `None` but no longer verifies that `int_str` is a string. If a caller passes a non\u2011string, non\u2011None value (e.g., an int or other object), `re.sub` will raise a TypeError because it expects a string or bytes-like object. This uncaught exception breaks error handling and can crash the program.",
+    "suggested_fix": "Restore the original type guard or add a similar check, e.g.:\\n```python\\nif int_str is None:\\n    return None\\nif not isinstance(int_str, compat_str):\\n    return int_str\\nint_str = re.sub(r'[\\,\\.\\+]', '', int_str)\\nreturn int(int_str)\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 3520,
+    "severity": "high",
+    "title": "Removed type check breaks non-string inputs",
+    "explanation": "The original implementation returned the input unchanged when it was not a string (e.g., an int). The diff removes this isinstance check, so non-string values now flow into `re.sub`, which expects a string and will raise a TypeError. This changes the function's contract and can cause runtime errors for callers that relied on the previous behavior.",
+    "suggested_fix": "Re\u2011introduce the type check before the new None handling, e.g.:\n```python\nif int_str is None:\n    return None\nif not isinstance(int_str, compat_str):\n    return int_str\nint_str = re.sub(r'[,\\.\\+]', '', int_str)\nreturn int(int_str)\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 890,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 797,
+     "output_tokens": 190,
+     "cost_usd": 0.00023355
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59346,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5043,
+     "output_tokens": 965,
+     "cost_usd": 0.0013354499999999997
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5840,
+   "output_tokens": 1155,
+   "cost_usd": 0.0015689999999999999
+  },
+  "cost_inr": 0.1396,
+  "duration_ms": 60237,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 56.96,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 576.06
+ }
+}

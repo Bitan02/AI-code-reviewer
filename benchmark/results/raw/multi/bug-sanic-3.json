@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-sanic-3",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "37f2ca2d4deb",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change simplifies the URL building process by removing host parsing logic and always using the `SERVER_NAME` configuration for the network location when constructing external URLs. This ensures a consistent netloc value but eliminates previous handling of host components in routes.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modification of URL building logic in `Sanic.app.url_for` may affect external URL generation",
+    "Removal of host parsing could impact routes with custom host definitions"
+   ]
+  },
+  "findings": [
+   {
+    "file": "sanic/app.py",
+    "line": 865,
+    "severity": "high",
+    "title": "Potential generation of malformed external URLs when SERVER_NAME is unset",
+    "explanation": "The code now always sets `netloc` to `self.config.get(\"SERVER_NAME\", \"\")` when building an external URL. If `SERVER_NAME` is not configured, `netloc` becomes an empty string. Subsequent logic will still treat the URL as external, prepend a scheme (defaulting to \"http\"), and produce URLs like `http:///path`, which are malformed. Previously the code fell back to a host parsed from the route (`host or SERVER_NAME`), ensuring a non\u2011empty netloc when possible.",
+    "suggested_fix": "Restore the fallback to the route host when SERVER_NAME is missing, e.g.: `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` or raise a clear error if both are unavailable.",
+    "confidence": 0.85,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "sanic/app.py",
+     "line": 865,
+     "severity": "medium",
+     "title": "External URL generation no longer falls back to route host when SERVER_NAME is empty",
+     "explanation": "The change removes the previous fallback `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` and always uses `SERVER_NAME`. If `SERVER_NAME` is not set (empty) and a route defines a custom host, the generated external URL will have an empty netloc, producing malformed URLs. No test in this diff exercises the case where `SERVER_NAME` is unset but a route specifies a host.",
+     "suggested_fix": "Restore the fallback to the route host, e.g.: `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` after re\u2011introducing the host extraction logic, or add a test ensuring external URLs are correctly built when SERVER_NAME is empty but the route defines a host.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "sanic/app.py",
+    "line": 865,
+    "severity": "medium",
+    "title": "External URL generation no longer falls back to route host when SERVER_NAME is empty",
+    "explanation": "The change removes the previous fallback `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` and always uses `SERVER_NAME`. If `SERVER_NAME` is not set (empty) and a route defines a custom host, the generated external URL will have an empty netloc, producing malformed URLs. No test in this diff exercises the case where `SERVER_NAME` is unset but a route specifies a host.",
+    "suggested_fix": "Restore the fallback to the route host, e.g.: `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` after re\u2011introducing the host extraction logic, or add a test ensuring external URLs are correctly built when SERVER_NAME is empty but the route defines a host.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "sanic/app.py",
+    "line": 865,
+    "severity": "high",
+    "title": "Potential generation of malformed external URLs when SERVER_NAME is unset",
+    "explanation": "The code now always sets `netloc` to `self.config.get(\"SERVER_NAME\", \"\")` when building an external URL. If `SERVER_NAME` is not configured, `netloc` becomes an empty string. Subsequent logic will still treat the URL as external, prepend a scheme (defaulting to \"http\"), and produce URLs like `http:///path`, which are malformed. Previously the code fell back to a host parsed from the route (`host or SERVER_NAME`), ensuring a non\u2011empty netloc when possible.",
+    "suggested_fix": "Restore the fallback to the route host when SERVER_NAME is missing, e.g.: `netloc = host or self.config.get(\"SERVER_NAME\", \"\")` or raise a clear error if both are unavailable.",
+    "confidence": 0.85,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 747,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 945,
+     "output_tokens": 168,
+     "cost_usd": 0.00024255000000000001
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60951,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5575,
+     "output_tokens": 1118,
+     "cost_usd": 0.00150705
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6520,
+   "output_tokens": 1286,
+   "cost_usd": 0.0017496
+  },
+  "cost_inr": 0.1557,
+  "duration_ms": 61699,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.8,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 172.9
+ }
+}

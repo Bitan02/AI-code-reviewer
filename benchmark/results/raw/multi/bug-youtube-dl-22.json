@@ -1,0 +1,286 @@
+{
+ "case_id": "bug-youtube-dl-22",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "98363face186",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the _match_one function in youtube_dl/utils.py to simplify string comparison handling by removing support for quoted string values and adjusting the logic that selects the comparison value. This change aims to fix issues where quoted strings were incorrectly processed, but it alters the way filters interpret quoted literals, which may affect existing filter expressions.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modified regex parsing logic for quoted strings in _match_one",
+    "Changed handling of comparison values, potentially affecting filter parsing"
+   ]
+  },
+  "findings": [
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2385,
+    "severity": "medium",
+    "title": "Removal of quoted string capture breaks filter parsing",
+    "explanation": "The regex pattern originally captured quoted string literals via the `quote` and `quotedstrval` groups. The patch deletes this part, so filter expressions containing quoted strings no longer match the pattern, causing `_match_one` to fail to recognize valid filters.",
+    "suggested_fix": "Restore the quoted string part of the regex or add a separate handling path for quoted literals.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2394,
+    "severity": "high",
+    "title": "Missing handling for quoted string values leads to TypeError",
+    "explanation": "The condition was changed to only check `m.group('strval')` and no longer considers `m.group('quotedstrval')`. When the filter contains a quoted string, `quotedstrval` will be non\u2011null while `strval` is null, causing the condition to be false. Execution then falls into the `else` block which attempts to convert `m.group('intval')` (which is also null) to an int, raising a TypeError. This error is not caught, so the function crashes on valid quoted\u2011string filters.",
+    "suggested_fix": "Restore handling of quoted strings, e.g.: \n```python\nif m.group('quotedstrval') is not None or m.group('strval') is not None:\n    comparison_value = m.group('quotedstrval') or m.group('strval')\n    # Unescape quotes if needed\n    quote = m.group('quote')\n    if quote:\n        comparison_value = comparison_value.replace(r'\\' + quote, quote)\nelse:\n    # existing int handling\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2404,
+    "severity": "medium",
+    "title": "Comparison value construction omits quoted string handling and escape processing",
+    "explanation": "The original code built `comparison_value` from `quotedstrval` (or `strval` or `intval`) and performed backslash\u2011quote unescaping. The new code only uses `strval` or `intval`, discarding quoted literals and their escape handling, which can cause incorrect comparisons or failures when quoted strings are used.",
+    "suggested_fix": "Reintroduce the logic that selects `quotedstrval` when present and performs the necessary unescaping of escaped quotes.",
+    "confidence": 0.9,
+    "id": "u1-correctness-2",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "youtube_dl/utils.py",
+     "line": 2394,
+     "severity": "medium",
+     "title": "Condition no longer checks for quoted strings",
+     "explanation": "The `if` condition was changed from checking `m.group('quotedstrval')` to only checking `m.group('strval')`. Since quoted strings are no longer captured, any filter using a quoted literal will be treated as a numeric comparison, leading to incorrect behavior or ValueError.",
+     "suggested_fix": "Include a check for quoted strings (e.g., `m.group('quotedstrval') is not None`) and handle them appropriately.",
+     "confidence": 0.9,
+     "id": "u1-correctness-1",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "youtube_dl/utils.py",
+     "line": 2404,
+     "severity": "medium",
+     "title": "Comparison value may be None after removing quoted handling",
+     "explanation": "After the quoted\u2011string support was removed, `comparison_value` is assigned using `m.group('strval') or m.group('intval')`. If the filter part contains a quoted string, both groups are None, leaving `comparison_value` as None. Subsequent code expects a string or number and may raise errors (e.g., when passed to operators or further processing). This lack of a fallback or error raise means malformed filters cause obscure failures.",
+     "suggested_fix": "Add a check for the case where both groups are None and raise a clear ValueError, or re\u2011introduce quoted\u2011string handling as in the original code.",
+     "confidence": 0.85,
+     "id": "u1-error_handling-1",
+     "category": "error_handling",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "youtube_dl/utils.py",
+     "line": 2394,
+     "severity": "medium",
+     "title": "Quoted string filter values no longer handled",
+     "explanation": "The patch removes the regex group for quoted strings and the corresponding handling logic. As a result, filter expressions that include quoted literals (e.g., key=\"value\") will no longer match correctly, but the diff does not add tests for this changed behaviour. Without tests, regressions in quoted\u2011string handling could go unnoticed.",
+     "suggested_fix": "Add tests covering filter parts with quoted string values to verify the new behaviour (e.g., ensure they are rejected or processed as intended). If quoted strings should still be supported, re\u2011introduce appropriate parsing and handling.",
+     "confidence": 0.85,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2394,
+    "severity": "high",
+    "title": "Missing handling for quoted string values leads to TypeError",
+    "explanation": "The condition was changed to only check `m.group('strval')` and no longer considers `m.group('quotedstrval')`. When the filter contains a quoted string, `quotedstrval` will be non\u2011null while `strval` is null, causing the condition to be false. Execution then falls into the `else` block which attempts to convert `m.group('intval')` (which is also null) to an int, raising a TypeError. This error is not caught, so the function crashes on valid quoted\u2011string filters.",
+    "suggested_fix": "Restore handling of quoted strings, e.g.: \n```python\nif m.group('quotedstrval') is not None or m.group('strval') is not None:\n    comparison_value = m.group('quotedstrval') or m.group('strval')\n    # Unescape quotes if needed\n    quote = m.group('quote')\n    if quote:\n        comparison_value = comparison_value.replace(r'\\' + quote, quote)\nelse:\n    # existing int handling\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2404,
+    "severity": "medium",
+    "title": "Comparison value may be None after removing quoted handling",
+    "explanation": "After the quoted\u2011string support was removed, `comparison_value` is assigned using `m.group('strval') or m.group('intval')`. If the filter part contains a quoted string, both groups are None, leaving `comparison_value` as None. Subsequent code expects a string or number and may raise errors (e.g., when passed to operators or further processing). This lack of a fallback or error raise means malformed filters cause obscure failures.",
+    "suggested_fix": "Add a check for the case where both groups are None and raise a clear ValueError, or re\u2011introduce quoted\u2011string handling as in the original code.",
+    "confidence": 0.85,
+    "id": "u1-error_handling-1",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2394,
+    "severity": "medium",
+    "title": "Quoted string filter values no longer handled",
+    "explanation": "The patch removes the regex group for quoted strings and the corresponding handling logic. As a result, filter expressions that include quoted literals (e.g., key=\"value\") will no longer match correctly, but the diff does not add tests for this changed behaviour. Without tests, regressions in quoted\u2011string handling could go unnoticed.",
+    "suggested_fix": "Add tests covering filter parts with quoted string values to verify the new behaviour (e.g., ensure they are rejected or processed as intended). If quoted strings should still be supported, re\u2011introduce appropriate parsing and handling.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2385,
+    "severity": "medium",
+    "title": "Removal of quoted string capture breaks filter parsing",
+    "explanation": "The regex pattern originally captured quoted string literals via the `quote` and `quotedstrval` groups. The patch deletes this part, so filter expressions containing quoted strings no longer match the pattern, causing `_match_one` to fail to recognize valid filters.",
+    "suggested_fix": "Restore the quoted string part of the regex or add a separate handling path for quoted literals.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2394,
+    "severity": "medium",
+    "title": "Condition no longer checks for quoted strings",
+    "explanation": "The `if` condition was changed from checking `m.group('quotedstrval')` to only checking `m.group('strval')`. Since quoted strings are no longer captured, any filter using a quoted literal will be treated as a numeric comparison, leading to incorrect behavior or ValueError.",
+    "suggested_fix": "Include a check for quoted strings (e.g., `m.group('quotedstrval') is not None`) and handle them appropriately.",
+    "confidence": 0.9,
+    "id": "u1-correctness-1",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/utils.py",
+    "line": 2404,
+    "severity": "medium",
+    "title": "Comparison value construction omits quoted string handling and escape processing",
+    "explanation": "The original code built `comparison_value` from `quotedstrval` (or `strval` or `intval`) and performed backslash\u2011quote unescaping. The new code only uses `strval` or `intval`, discarding quoted literals and their escape handling, which can cause incorrect comparisons or failures when quoted strings are used.",
+    "suggested_fix": "Reintroduce the logic that selects `quotedstrval` when present and performs the necessary unescaping of escaped quotes.",
+    "confidence": 0.9,
+    "id": "u1-correctness-2",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 948,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1235,
+     "output_tokens": 185,
+     "cost_usd": 0.00029625
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 62056,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 6775,
+     "output_tokens": 1634,
+     "cost_usd": 0.0019966499999999996
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 8010,
+   "output_tokens": 1819,
+   "cost_usd": 0.0022928999999999996
+  },
+  "cost_inr": 0.2041,
+  "duration_ms": 63005,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.82,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 118.67
+ }
+}

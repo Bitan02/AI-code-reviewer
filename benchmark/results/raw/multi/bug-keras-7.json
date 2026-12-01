@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-keras-7",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "5f0056cda3bb",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the KerasRegressor.predict method to call np.squeeze without passing the kwargs dictionary. This fixes an error where np.squeeze was incorrectly given keyword arguments, which it does not accept. The change ensures predictions are correctly squeezed while preserving the original model.predict call with filtered kwargs.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modification of KerasRegressor.predict: removal of kwargs from np.squeeze call"
+   ]
+  },
+  "findings": [
+   {
+    "file": "keras/wrappers/scikit_learn.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Incorrect removal of axis argument in np.squeeze call",
+    "explanation": "The original implementation squeezed only the last axis (axis=-1) to convert predictions of shape (n_samples, 1) to (n_samples,). The updated code removes the axis argument, causing np.squeeze to remove *all* singleton dimensions. This can unintentionally collapse dimensions in multi\u2011dimensional outputs (e.g., (n_samples, 1, 1) becomes (n_samples,) or even scalar), altering the expected shape and breaking downstream code that relies on a specific output shape.",
+    "suggested_fix": "Restore the axis argument while still calling np.squeeze without kwargs: `return np.squeeze(self.model.predict(x, **kwargs), axis=-1)`",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "keras/wrappers/scikit_learn.py",
+     "line": 323,
+     "severity": "medium",
+     "title": "Changed squeeze behavior may affect output shape",
+     "explanation": "The original code used `np.squeeze(..., axis=-1)` which only removes a trailing singleton dimension, preserving other dimensions. The updated code calls `np.squeeze(...)` without specifying an axis, which removes *all* singleton dimensions. This changes the shape of predictions when `model.predict` returns arrays with multiple singleton dimensions (e.g., shape `(n_samples, 1, 1)`). No test in this diff verifies that the output shape remains correct for such cases, so this altered behavior is untested.",
+     "suggested_fix": "If the intention is to only drop the last dimension, restore the axis argument: `return np.squeeze(self.model.predict(x, **kwargs), axis=-1)`. Otherwise, add tests covering multi\u2011dimensional singleton outputs.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "keras/wrappers/scikit_learn.py",
+    "line": 323,
+    "severity": "medium",
+    "title": "Changed squeeze behavior may affect output shape",
+    "explanation": "The original code used `np.squeeze(..., axis=-1)` which only removes a trailing singleton dimension, preserving other dimensions. The updated code calls `np.squeeze(...)` without specifying an axis, which removes *all* singleton dimensions. This changes the shape of predictions when `model.predict` returns arrays with multiple singleton dimensions (e.g., shape `(n_samples, 1, 1)`). No test in this diff verifies that the output shape remains correct for such cases, so this altered behavior is untested.",
+    "suggested_fix": "If the intention is to only drop the last dimension, restore the axis argument: `return np.squeeze(self.model.predict(x, **kwargs), axis=-1)`. Otherwise, add tests covering multi\u2011dimensional singleton outputs.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "keras/wrappers/scikit_learn.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Incorrect removal of axis argument in np.squeeze call",
+    "explanation": "The original implementation squeezed only the last axis (axis=-1) to convert predictions of shape (n_samples, 1) to (n_samples,). The updated code removes the axis argument, causing np.squeeze to remove *all* singleton dimensions. This can unintentionally collapse dimensions in multi\u2011dimensional outputs (e.g., (n_samples, 1, 1) becomes (n_samples,) or even scalar), altering the expected shape and breaking downstream code that relies on a specific output shape.",
+    "suggested_fix": "Restore the axis argument while still calling np.squeeze without kwargs: `return np.squeeze(self.model.predict(x, **kwargs), axis=-1)`",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1474,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 832,
+     "output_tokens": 181,
+     "cost_usd": 0.00023339999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 2077,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5067,
+     "output_tokens": 735,
+     "cost_usd": 0.00120105
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 2,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5899,
+   "output_tokens": 916,
+   "cost_usd": 0.0014344499999999999
+  },
+  "cost_inr": 0.1277,
+  "duration_ms": 3555,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 0.0
+ }
+}

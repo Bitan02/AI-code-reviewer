@@ -1,0 +1,146 @@
+{
+ "case_id": "bug-cookiecutter-3",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "910c1aef58bc",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update removes the `show_choices=False` flag from the `click.prompt` call in `cookiecutter/prompt.py`, causing the prompt to display the list of choices to the user. This change aims to improve user experience by making available options visible during input.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modification of click.prompt arguments may affect how choices are displayed and default handling in the CLI",
+    "Potential impact on existing scripts or automated tests that rely on the previous prompt format"
+   ]
+  },
+  "findings": [
+   {
+    "file": "cookiecutter/prompt.py",
+    "line": 90,
+    "severity": "medium",
+    "title": "Missing test for default=None behavior after removing show_choices",
+    "explanation": "The change removes `show_choices=False` from the `click.prompt` call. When `default` is `None`, `click.prompt` may now display the list of choices and treat the empty input differently, potentially causing a different default selection or a validation error. No test in this diff exercises the case where `default` is `None`, so this altered interactive behavior is untested.",
+    "suggested_fix": "Add a test that calls `read_user_choice` with `default=None` (or without specifying a default) and verifies the returned choice and that the prompt behaves as expected.",
+    "confidence": 0.75,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "cookiecutter/prompt.py",
+    "line": 90,
+    "severity": "medium",
+    "title": "Missing test for default=None behavior after removing show_choices",
+    "explanation": "The change removes `show_choices=False` from the `click.prompt` call. When `default` is `None`, `click.prompt` may now display the list of choices and treat the empty input differently, potentially causing a different default selection or a validation error. No test in this diff exercises the case where `default` is `None`, so this altered interactive behavior is untested.",
+    "suggested_fix": "Add a test that calls `read_user_choice` with `default=None` (or without specifying a default) and verifies the returned choice and that the prompt behaves as expected.",
+    "confidence": 0.75,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 55604,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 814,
+     "output_tokens": 194,
+     "cost_usd": 0.0002385
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 4492,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5067,
+     "output_tokens": 580,
+     "cost_usd": 0.00110805
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5881,
+   "output_tokens": 774,
+   "cost_usd": 0.00134655
+  },
+  "cost_inr": 0.1198,
+  "duration_ms": 60098,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.85,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 699.9
+ }
+}

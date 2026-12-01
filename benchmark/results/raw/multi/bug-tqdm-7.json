@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-tqdm-7",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "16fd3d6e0c0f",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch simplifies the RE_SHLEX regex in tqdm/_main.py by removing a negative lookbehind that prevented matching options preceded by non\u2011space characters. This change aims to correct option parsing in the posix_pipe utility. It adjusts how command\u2011line arguments are recognized, potentially fixing parsing bugs.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modified regular expression RE_SHLEX which parses command\u2011line options; could affect handling of options with leading whitespace or combined short/long forms.",
+    "Potential impact on CLI behavior across different platforms; ensure tests cover option parsing edge cases."
+   ]
+  },
+  "findings": [
+   {
+    "file": "tqdm/_main.py",
+    "line": 92,
+    "severity": "high",
+    "title": "Regex now matches option substrings inside non\u2011option text",
+    "explanation": "The original pattern `\\s*(?<!\\S)--?([^\\s=]+)(?:\\s*|=|$)` used a negative lookbehind `(?<!\\S)` to ensure that the option token starts at a word boundary (i.e., is not preceded by a non\u2011space character). Removing this lookbehind allows the regex to match `--option` that appears inside another token, such as `foo--bar` or within a quoted argument value. This can cause the parser to treat parts of ordinary arguments as options, leading to incorrect option extraction and downstream errors in the `posix_pipe` utility.",
+    "suggested_fix": "Re\u2011introduce a boundary check, e.g.:\n```python\nRE_SHLEX = re.compile(r'(?<!\\S)\\s*--?([^\\s=]+)(?:\\s*|=|$)')\n```\nor keep the original pattern with the negative lookbehind.\n```python\nRE_SHLEX = re.compile(r'\\s*(?<!\\S)--?([^\\s=]+)(?:\\s*|=|$)')\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "tqdm/_main.py",
+     "line": 92,
+     "severity": "medium",
+     "title": "Missing test for option parsing when option is preceded by non-space character",
+     "explanation": "The RE_SHLEX regex was changed to remove the negative lookbehind that prevented matching options preceded by non\u2011space characters. This introduces new behavior where strings like \"foo--option\" will now be parsed as an option \"option\". No test in this diff exercises this edge case, so the change could cause unintended option parsing.",
+     "suggested_fix": "Add a test case that verifies options are only recognized when they start a token (e.g., preceded by whitespace or start of string) and that strings like \"foo--option\" are not treated as options.",
+     "confidence": 0.9,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "tqdm/_main.py",
+    "line": 92,
+    "severity": "medium",
+    "title": "Missing test for option parsing when option is preceded by non-space character",
+    "explanation": "The RE_SHLEX regex was changed to remove the negative lookbehind that prevented matching options preceded by non\u2011space characters. This introduces new behavior where strings like \"foo--option\" will now be parsed as an option \"option\". No test in this diff exercises this edge case, so the change could cause unintended option parsing.",
+    "suggested_fix": "Add a test case that verifies options are only recognized when they start a token (e.g., preceded by whitespace or start of string) and that strings like \"foo--option\" are not treated as options.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_main.py",
+    "line": 92,
+    "severity": "high",
+    "title": "Regex now matches option substrings inside non\u2011option text",
+    "explanation": "The original pattern `\\s*(?<!\\S)--?([^\\s=]+)(?:\\s*|=|$)` used a negative lookbehind `(?<!\\S)` to ensure that the option token starts at a word boundary (i.e., is not preceded by a non\u2011space character). Removing this lookbehind allows the regex to match `--option` that appears inside another token, such as `foo--bar` or within a quoted argument value. This can cause the parser to treat parts of ordinary arguments as options, leading to incorrect option extraction and downstream errors in the `posix_pipe` utility.",
+    "suggested_fix": "Re\u2011introduce a boundary check, e.g.:\n```python\nRE_SHLEX = re.compile(r'(?<!\\S)\\s*--?([^\\s=]+)(?:\\s*|=|$)')\n```\nor keep the original pattern with the negative lookbehind.\n```python\nRE_SHLEX = re.compile(r'\\s*(?<!\\S)--?([^\\s=]+)(?:\\s*|=|$)')\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 54263,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 849,
+     "output_tokens": 263,
+     "cost_usd": 0.00028514999999999997
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60325,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5311,
+     "output_tokens": 792,
+     "cost_usd": 0.0012718500000000002
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6160,
+   "output_tokens": 1055,
+   "cost_usd": 0.001557
+  },
+  "cost_inr": 0.1386,
+  "duration_ms": 114589,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 111.97,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 745.99
+ }
+}

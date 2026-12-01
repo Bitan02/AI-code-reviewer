@@ -139,17 +139,8 @@ async def _review(args: argparse.Namespace) -> int:
     return 0 if cov.complete else 1
 
 
-def _utf8_console() -> None:
-    # Windows consoles default to cp1252, which can't print "₹" (or non-ASCII code from a
-    # diff). Switch to UTF-8 and never crash on an unprintable character.
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is not None:
-            reconfigure(encoding="utf-8", errors="replace")
-
-
 def main(argv: list[str] | None = None) -> int:
-    _utf8_console()
+    log.utf8_console()
     parser = argparse.ArgumentParser(prog="reviewbot")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("review", help="review a unified diff file")

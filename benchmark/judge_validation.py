@@ -118,6 +118,9 @@ def score() -> int:
 
 
 if __name__ == "__main__":
+    from reviewbot.log import utf8_console
+
+    utf8_console()
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "sheet":
         make_sheet()

@@ -1,0 +1,145 @@
+{
+ "case_id": "bug-httpie-4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "4fe15f804b86",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update adjusts how the HTTP request model ensures a 'Host' header is present. It now checks the headers dictionary derived from the original request rather than the original headers directly, and adds the header if missing. This corrects a potential issue where the presence check could be inaccurate, ensuring proper request formation.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Modified logic for adding the 'Host' header: now checks presence in the copied headers dict instead of the original request headers."
+   ]
+  },
+  "findings": [
+   {
+    "file": "httpie/models.py",
+    "line": 106,
+    "severity": "medium",
+    "title": "Case-insensitive 'Host' header not detected after copying headers",
+    "explanation": "The code now copies the original headers into a plain dict and checks for the presence of 'Host' using a case-sensitive key. If the original request contains a 'Host' header with a different case (e.g., 'host' or 'HOST'), the check will incorrectly think the header is missing and add a duplicate 'Host' header. This behavior change is not exercised by existing tests.",
+    "suggested_fix": "Use a case\u2011insensitive lookup when checking for the 'Host' header, e.g., `if not any(k.lower() == 'host' for k in headers):` or convert keys to a common case before the check.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "httpie/models.py",
+    "line": 106,
+    "severity": "medium",
+    "title": "Case-insensitive 'Host' header not detected after copying headers",
+    "explanation": "The code now copies the original headers into a plain dict and checks for the presence of 'Host' using a case-sensitive key. If the original request contains a 'Host' header with a different case (e.g., 'host' or 'HOST'), the check will incorrectly think the header is missing and add a duplicate 'Host' header. This behavior change is not exercised by existing tests.",
+    "suggested_fix": "Use a case\u2011insensitive lookup when checking for the 'Host' header, e.g., `if not any(k.lower() == 'host' for k in headers):` or convert keys to a common case before the check.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1940,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 816,
+     "output_tokens": 168,
+     "cost_usd": 0.00022319999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 55542,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5075,
+     "output_tokens": 654,
+     "cost_usd": 0.0011536499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5891,
+   "output_tokens": 822,
+   "cost_usd": 0.0013768499999999998
+  },
+  "cost_inr": 0.1225,
+  "duration_ms": 57483,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 53.5,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 458.14
+ }
+}

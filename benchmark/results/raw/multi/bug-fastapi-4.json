@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-fastapi-4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "5858c46512ae",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the OpenAPI utility to assign the collected parameters list directly to the operation's \"parameters\" field, removing the previous deduplication step that built a dict keyed by parameter name. This aims to fix issues where parameter ordering or other attributes were unintentionally altered by the deduplication.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Replacing the deduplication logic for operation parameters may introduce duplicate parameter entries in the generated OpenAPI schema.",
+    "Potential impact on downstream tools or clients that rely on unique parameter definitions."
+   ]
+  },
+  "findings": [
+   {
+    "file": "fastapi/openapi/utils.py",
+    "line": 183,
+    "severity": "medium",
+    "title": "Potential duplicate parameters in OpenAPI operation",
+    "explanation": "The original code deduplicated parameters by building a dict keyed by parameter name before assigning to operation[\"parameters\"]. The new code assigns the raw `parameters` list directly, which can contain duplicate entries when the same parameter appears multiple times (e.g., from path and query). This can produce an invalid OpenAPI schema and break downstream tools that expect unique parameter definitions.",
+    "suggested_fix": "Re\u2011introduce deduplication, e.g.:\\n```python\\noperation[\"parameters\"] = list({p[\"name\"]: p for p in parameters}.values())\\n```\\nor otherwise ensure that duplicate parameter objects are filtered out before assignment.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "fastapi/openapi/utils.py",
+     "line": 183,
+     "severity": "medium",
+     "title": "Potential duplicate parameters not tested",
+     "explanation": "The change assigns the collected parameters list directly to operation[\"parameters\"] without deduplication. This can introduce duplicate parameter entries in the generated OpenAPI schema. No test in this diff verifies handling of duplicate parameters or ensures that duplicate entries are avoided.",
+     "suggested_fix": "Add a test that creates routes with overlapping parameters (e.g., path and query parameters with the same name) and asserts that the resulting OpenAPI schema does not contain duplicate parameter objects or that duplicates are handled as expected.",
+     "confidence": 0.9,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "fastapi/openapi/utils.py",
+    "line": 183,
+    "severity": "medium",
+    "title": "Potential duplicate parameters not tested",
+    "explanation": "The change assigns the collected parameters list directly to operation[\"parameters\"] without deduplication. This can introduce duplicate parameter entries in the generated OpenAPI schema. No test in this diff verifies handling of duplicate parameters or ensures that duplicate entries are avoided.",
+    "suggested_fix": "Add a test that creates routes with overlapping parameters (e.g., path and query parameters with the same name) and asserts that the resulting OpenAPI schema does not contain duplicate parameter objects or that duplicates are handled as expected.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "fastapi/openapi/utils.py",
+    "line": 183,
+    "severity": "medium",
+    "title": "Potential duplicate parameters in OpenAPI operation",
+    "explanation": "The original code deduplicated parameters by building a dict keyed by parameter name before assigning to operation[\"parameters\"]. The new code assigns the raw `parameters` list directly, which can contain duplicate entries when the same parameter appears multiple times (e.g., from path and query). This can produce an invalid OpenAPI schema and break downstream tools that expect unique parameter definitions.",
+    "suggested_fix": "Re\u2011introduce deduplication, e.g.:\\n```python\\noperation[\"parameters\"] = list({p[\"name\"]: p for p in parameters}.values())\\n```\\nor otherwise ensure that duplicate parameter objects are filtered out before assignment.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 842,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 843,
+     "output_tokens": 244,
+     "cost_usd": 0.00027285000000000005
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60559,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5215,
+     "output_tokens": 634,
+     "cost_usd": 0.00116265
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6058,
+   "output_tokens": 878,
+   "cost_usd": 0.0014355000000000001
+  },
+  "cost_inr": 0.1278,
+  "duration_ms": 61402,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.18,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 409.16
+ }
+}

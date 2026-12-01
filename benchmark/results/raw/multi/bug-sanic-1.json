@@ -1,0 +1,145 @@
+{
+ "case_id": "bug-sanic-1",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "eb2f9f9f691f",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change modifies the registration of response middleware in `sanic/app.py` to use `append` instead of `appendleft`. This adjusts the middleware execution order, likely correcting an unintended priority reversal. The intent is to ensure response middleware runs in the order they are added rather than in reverse.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Alters the insertion order of response middleware by changing from `appendleft` to `append`, which may affect request/response processing order."
+   ]
+  },
+  "findings": [
+   {
+    "file": "sanic/app.py",
+    "line": 656,
+    "severity": "medium",
+    "title": "Response middleware order change not covered by tests",
+    "explanation": "The change replaces `appendleft` with `append` when registering response middleware, altering the execution order from LIFO to FIFO. No test in this diff verifies that response middleware now runs in the order they are added, which is a non\u2011trivial behavior change.",
+    "suggested_fix": "Add tests that register multiple response middleware functions and assert they are executed in the same order they were added.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "sanic/app.py",
+    "line": 656,
+    "severity": "medium",
+    "title": "Response middleware order change not covered by tests",
+    "explanation": "The change replaces `appendleft` with `append` when registering response middleware, altering the execution order from LIFO to FIFO. No test in this diff verifies that response middleware now runs in the order they are added, which is a non\u2011trivial behavior change.",
+    "suggested_fix": "Add tests that register multiple response middleware functions and assert they are executed in the same order they were added.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 55848,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 828,
+     "output_tokens": 183,
+     "cost_usd": 0.000234
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59487,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5131,
+     "output_tokens": 364,
+     "cost_usd": 0.0009880499999999996
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5959,
+   "output_tokens": 547,
+   "cost_usd": 0.0012220499999999997
+  },
+  "cost_inr": 0.1088,
+  "duration_ms": 115336,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 113.39,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 813.29
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "case_id": "bug-matplotlib-17",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "f7499a6fdb77",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch removes the code that casts vmin and vmax to float within the nonsingular function. This simplifies the logic by relying on NumPy's operations without explicit type conversion. The change aims to streamline the function while preserving its behavior for expanding and adjusting axis limits.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removal of explicit float conversion for vmin and vmax may affect handling of integer inputs, especially edge cases with overflow or sign handling."
+   ]
+  },
+  "findings": [
+   {
+    "file": "lib/matplotlib/transforms.py",
+    "line": 2792,
+    "severity": "medium",
+    "title": "Untested integer overflow handling after removal of float conversion",
+    "explanation": "The patch removes the explicit conversion of vmin and vmax to float, which previously prevented overflow and sign\u2011wrap issues when the inputs are integer types (e.g., np.int8). Without tests that pass integer arrays or extreme integer values, a regression could occur where abs(vmin) or vmax - vmin overflow, leading to incorrect axis limits or NaNs.",
+    "suggested_fix": "Add tests that call `nonsingular` with integer inputs covering edge cases such as the minimum value of signed integer types (e.g., np.int8(-128)) and large integer ranges to ensure the function still behaves correctly without the float cast.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/transforms.py",
+    "line": 2794,
+    "severity": "medium",
+    "title": "Integer overflow can occur after removing float conversion",
+    "explanation": "The original code cast `vmin` and `vmax` to `float` to avoid overflow and sign\u2011wrap issues when they are small integer types (e.g., `np.int8`). After the refactor the cast is removed, so `maxabsvalue = max(abs(vmin), abs(vmax))` may produce incorrect results for such integers (e.g., `abs(np.int8(-128))` yields `-128`). The same problem applies to the later subtraction `vmax - vmin`. This can lead to wrong axis limits or division by zero later in the function.",
+    "suggested_fix": "Re\u2011introduce a safe conversion to float before any arithmetic, e.g.:\\n```python\\n# Ensure we work with float to avoid integer overflow/wrap\\nvmin_f, vmax_f = float(vmin), float(vmax)\\nmaxabsvalue = max(abs(vmin_f), abs(vmax_f))\\n# use vmin_f and vmax_f for subsequent calculations (or assign back)\\nvmin, vmax = vmin_f, vmax_f\\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "lib/matplotlib/transforms.py",
+    "line": 2792,
+    "severity": "medium",
+    "title": "Untested integer overflow handling after removal of float conversion",
+    "explanation": "The patch removes the explicit conversion of vmin and vmax to float, which previously prevented overflow and sign\u2011wrap issues when the inputs are integer types (e.g., np.int8). Without tests that pass integer arrays or extreme integer values, a regression could occur where abs(vmin) or vmax - vmin overflow, leading to incorrect axis limits or NaNs.",
+    "suggested_fix": "Add tests that call `nonsingular` with integer inputs covering edge cases such as the minimum value of signed integer types (e.g., np.int8(-128)) and large integer ranges to ensure the function still behaves correctly without the float cast.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/transforms.py",
+    "line": 2794,
+    "severity": "medium",
+    "title": "Integer overflow can occur after removing float conversion",
+    "explanation": "The original code cast `vmin` and `vmax` to `float` to avoid overflow and sign\u2011wrap issues when they are small integer types (e.g., `np.int8`). After the refactor the cast is removed, so `maxabsvalue = max(abs(vmin), abs(vmax))` may produce incorrect results for such integers (e.g., `abs(np.int8(-128))` yields `-128`). The same problem applies to the later subtraction `vmax - vmin`. This can lead to wrong axis limits or division by zero later in the function.",
+    "suggested_fix": "Re\u2011introduce a safe conversion to float before any arithmetic, e.g.:\\n```python\\n# Ensure we work with float to avoid integer overflow/wrap\\nvmin_f, vmax_f = float(vmin), float(vmax)\\nmaxabsvalue = max(abs(vmin_f), abs(vmax_f))\\n# use vmin_f and vmax_f for subsequent calculations (or assign back)\\nvmin, vmax = vmin_f, vmax_f\\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 699,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 903,
+     "output_tokens": 161,
+     "cost_usd": 0.00023204999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60736,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5399,
+     "output_tokens": 986,
+     "cost_usd": 0.00140145
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6302,
+   "output_tokens": 1147,
+   "cost_usd": 0.0016335
+  },
+  "cost_inr": 0.1454,
+  "duration_ms": 61436,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.15,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 291.03
+ }
+}

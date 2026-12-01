@@ -1,0 +1,146 @@
+{
+ "case_id": "clean-tqdm-b30b1b75a4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "db4f51f759fb",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update refines how the notebook tqdm widget processes the `ncols` parameter. It now attempts to convert `ncols` to an integer and only appends the 'px' suffix when the value is a positive number, otherwise leaving non\u2011numeric strings unchanged. This change aims to prevent incorrect width handling for non\u2011numeric `ncols` values.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The new try/except block that attempts to cast ncols to int and conditionally appends 'px' could affect non\u2011numeric string inputs.",
+    "Mutation of the ncols variable may have side effects if the original value is used elsewhere."
+   ]
+  },
+  "findings": [
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 129,
+    "severity": "medium",
+    "title": "Zero or negative ncols values are not tested",
+    "explanation": "The new logic only appends 'px' when the integer conversion of ncols is greater than zero. This changes behavior for inputs like \"0\", \"0px\", or negative numbers (e.g., \"-5\"). There are no tests in this diff that verify that such values are handled correctly, so regressions could go unnoticed.",
+    "suggested_fix": "Add tests that pass ncols values of \"0\", \"0px\", and negative numbers to the notebook tqdm widget and assert the resulting container.layout.width is as expected (e.g., remains \"0\" or \"-5\" without \"px\").",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "tqdm/_tqdm_notebook.py",
+    "line": 129,
+    "severity": "medium",
+    "title": "Zero or negative ncols values are not tested",
+    "explanation": "The new logic only appends 'px' when the integer conversion of ncols is greater than zero. This changes behavior for inputs like \"0\", \"0px\", or negative numbers (e.g., \"-5\"). There are no tests in this diff that verify that such values are handled correctly, so regressions could go unnoticed.",
+    "suggested_fix": "Add tests that pass ncols values of \"0\", \"0px\", and negative numbers to the notebook tqdm widget and assert the resulting container.layout.width is as expected (e.g., remains \"0\" or \"-5\" without \"px\").",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1067,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 968,
+     "output_tokens": 236,
+     "cost_usd": 0.0002868
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60789,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5795,
+     "output_tokens": 1125,
+     "cost_usd": 0.0015442499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6763,
+   "output_tokens": 1361,
+   "cost_usd": 0.0018310499999999999
+  },
+  "cost_inr": 0.163,
+  "duration_ms": 61856,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.42,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 115.2
+ }
+}

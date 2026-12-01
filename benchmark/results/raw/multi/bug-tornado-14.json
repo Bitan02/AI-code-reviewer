@@ -1,0 +1,176 @@
+{
+ "case_id": "bug-tornado-14",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "990c2cb7b405",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies the IOLoop.initialize method to raise a RuntimeError when no current IOLoop exists instead of when one already exists. This appears to correct an inverted logic error, ensuring that initializing a new IOLoop only proceeds if a current instance is already present. The change is limited to a single line in tornado/ioloop.py.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "The conditional check in IOLoop.initialize has been inverted, which changes when a RuntimeError is raised.",
+    "Potential impact on code that relies on the previous behavior of preventing multiple current IOLoops."
+   ]
+  },
+  "findings": [
+   {
+    "file": "tornado/ioloop.py",
+    "line": 252,
+    "severity": "high",
+    "title": "Incorrect condition for raising RuntimeError",
+    "explanation": "The condition was changed from `is not None` to `is None`, causing a RuntimeError to be raised when there is *no* current IOLoop. This prevents initializing a new IOLoop as current and breaks the intended behavior of allowing a new IOLoop when none exists, while still raising an error when one already exists.",
+    "suggested_fix": "Revert the condition to check for an existing IOLoop:\n```python\nif IOLoop.current(instance=False) is not None:\n    raise RuntimeError(\"current IOLoop already exists\")\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "tornado/ioloop.py",
+     "line": 252,
+     "severity": "medium",
+     "title": "Missing test for inverted RuntimeError condition in IOLoop.initialize",
+     "explanation": "The condition for raising RuntimeError when initializing with make_current=True has been changed from checking for an existing current IOLoop to checking for the absence of one. No test in this diff verifies that initializing with make_current=True now raises RuntimeError when no current IOLoop exists, which is a non\u2011trivial behavior change.",
+     "suggested_fix": "Add a test that creates a fresh IOLoop instance with make_current=True when no current IOLoop is set and asserts that RuntimeError is raised.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "tornado/ioloop.py",
+    "line": 252,
+    "severity": "medium",
+    "title": "Missing test for inverted RuntimeError condition in IOLoop.initialize",
+    "explanation": "The condition for raising RuntimeError when initializing with make_current=True has been changed from checking for an existing current IOLoop to checking for the absence of one. No test in this diff verifies that initializing with make_current=True now raises RuntimeError when no current IOLoop exists, which is a non\u2011trivial behavior change.",
+    "suggested_fix": "Add a test that creates a fresh IOLoop instance with make_current=True when no current IOLoop is set and asserts that RuntimeError is raised.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tornado/ioloop.py",
+    "line": 252,
+    "severity": "high",
+    "title": "Incorrect condition for raising RuntimeError",
+    "explanation": "The condition was changed from `is not None` to `is None`, causing a RuntimeError to be raised when there is *no* current IOLoop. This prevents initializing a new IOLoop as current and breaks the intended behavior of allowing a new IOLoop when none exists, while still raising an error when one already exists.",
+    "suggested_fix": "Revert the condition to check for an existing IOLoop:\n```python\nif IOLoop.current(instance=False) is not None:\n    raise RuntimeError(\"current IOLoop already exists\")\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 911,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 829,
+     "output_tokens": 289,
+     "cost_usd": 0.00029775
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59391,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5215,
+     "output_tokens": 776,
+     "cost_usd": 0.0012478499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6044,
+   "output_tokens": 1065,
+   "cost_usd": 0.0015455999999999998
+  },
+  "cost_inr": 0.1376,
+  "duration_ms": 60303,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.74,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1277.26
+ }
+}

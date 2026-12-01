@@ -1,0 +1,205 @@
+{
+ "case_id": "bug-tqdm-4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "f4fb06c32012",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update changes the scaling logic in `_tqdm.py` to always multiply `total` by `unit_scale` rather than only when `total` is truthy. This aims to simplify the handling of custom scaling. However, the unconditional operation could introduce errors when `total` is None or otherwise falsy, requiring careful review.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Unconditional multiplication of `total` by `unit_scale` may raise an exception when `total` is None",
+    "Potential side effects on progress calculations if `unit_scale` is applied without checking `total`"
+   ]
+  },
+  "findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Unprotected multiplication of possibly None total",
+    "explanation": "The code now unconditionally executes `total *= unit_scale` without checking if `total` is truthy. When `total` is `None` (the default when the total size is unknown), this raises a `TypeError` because `None` cannot be multiplied by a number, causing the progress bar to crash instead of handling the unknown total gracefully.",
+    "suggested_fix": "Add a guard to only apply the scaling when `total` is not None, e.g.:\\n```python\\nif total is not None:\\n    total *= unit_scale\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "tqdm/_tqdm.py",
+     "line": 323,
+     "severity": "high",
+     "title": "Unconditional multiplication of `total` may raise TypeError when `total` is None",
+     "explanation": "The original code only multiplied `total` by `unit_scale` when `total` was truthy, avoiding operations on `None`. The new code removes that guard, so if `total` is `None` (e.g., when the total number of iterations is unknown), the expression `total *= unit_scale` attempts to multiply `None` by a number, causing a TypeError and breaking progress bar updates.",
+     "suggested_fix": "Restore the conditional check before scaling, e.g.:\\n```python\\nif total is not None:\\n    total *= unit_scale\\n```\\nor handle the None case explicitly.",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "tqdm/_tqdm.py",
+     "line": 323,
+     "severity": "high",
+     "title": "Untested behavior when total is None",
+     "explanation": "The refactor unconditionally multiplies `total` by `unit_scale` (line 323). If `total` is `None` (or any falsy non-numeric value), this operation will raise a TypeError, but no test in this diff covers that scenario. The previous logic only performed the multiplication when `total` was truthy, avoiding the error.",
+     "suggested_fix": "Add a guard to only multiply when `total` is not None, e.g., `if total is not None: total *= unit_scale`.",
+     "confidence": 0.9,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Unprotected multiplication of possibly None total",
+    "explanation": "The code now unconditionally executes `total *= unit_scale` without checking if `total` is truthy. When `total` is `None` (the default when the total size is unknown), this raises a `TypeError` because `None` cannot be multiplied by a number, causing the progress bar to crash instead of handling the unknown total gracefully.",
+    "suggested_fix": "Add a guard to only apply the scaling when `total` is not None, e.g.:\\n```python\\nif total is not None:\\n    total *= unit_scale\\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Untested behavior when total is None",
+    "explanation": "The refactor unconditionally multiplies `total` by `unit_scale` (line 323). If `total` is `None` (or any falsy non-numeric value), this operation will raise a TypeError, but no test in this diff covers that scenario. The previous logic only performed the multiplication when `total` was truthy, avoiding the error.",
+    "suggested_fix": "Add a guard to only multiply when `total` is not None, e.g., `if total is not None: total *= unit_scale`.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 323,
+    "severity": "high",
+    "title": "Unconditional multiplication of `total` may raise TypeError when `total` is None",
+    "explanation": "The original code only multiplied `total` by `unit_scale` when `total` was truthy, avoiding operations on `None`. The new code removes that guard, so if `total` is `None` (e.g., when the total number of iterations is unknown), the expression `total *= unit_scale` attempts to multiply `None` by a number, causing a TypeError and breaking progress bar updates.",
+    "suggested_fix": "Restore the conditional check before scaling, e.g.:\\n```python\\nif total is not None:\\n    total *= unit_scale\\n```\\nor handle the None case explicitly.",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1739,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 782,
+     "output_tokens": 218,
+     "cost_usd": 0.00024809999999999996
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59446,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5031,
+     "output_tokens": 907,
+     "cost_usd": 0.0012988499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5813,
+   "output_tokens": 1125,
+   "cost_usd": 0.0015469499999999998
+  },
+  "cost_inr": 0.1377,
+  "duration_ms": 61186,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 56.78,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 56.78
+ }
+}

@@ -24,3 +24,12 @@ def log(event: str, **fields: Any) -> None:
         return
     row = {"ts": round(time.time(), 3), "event": event, **fields}
     print(json.dumps(row, default=str), file=sys.stderr, flush=True)
+
+
+def utf8_console() -> None:
+    """Windows consoles default to cp1252, which can't print "₹" or non-ASCII code from a
+    diff. Switch stdout/stderr to UTF-8 and never crash on an unprintable character."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")

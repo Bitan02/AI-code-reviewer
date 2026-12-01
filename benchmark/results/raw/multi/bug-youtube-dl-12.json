@@ -1,0 +1,175 @@
+{
+ "case_id": "bug-youtube-dl-12",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "8572a02b7efa",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies the handling of negated string operators in YoutubeDL's filter parsing. The lambda that previously evaluated `not str_op(attr, value)` is changed to `not str_op`, which appears to be an incorrect simplification. This change could affect how filter specifications with negation are processed.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Line 1081 changes the lambda for negated string operators, removing the call to str_op(attr, value) which likely breaks filter functionality."
+   ]
+  },
+  "findings": [
+   {
+    "file": "youtube_dl/YoutubeDL.py",
+    "line": 1081,
+    "severity": "high",
+    "title": "Incorrect lambda for negated string operator",
+    "explanation": "The lambda for a negated string operator is defined as `lambda attr, value: not str_op` which ignores the arguments and returns the boolean negation of the function object `str_op`. This always evaluates to `False`, breaking filter logic for negated string operations. The original code correctly called `str_op(attr, value)` before negating the result.",
+    "suggested_fix": "Replace the lambda with `lambda attr, value: not str_op(attr, value)` to correctly apply the operator and then negate the result.",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "youtube_dl/YoutubeDL.py",
+     "line": 1081,
+     "severity": "medium",
+     "title": "Negated string operator lambda no longer calls the operator",
+     "explanation": "The lambda for negated string operators was changed from `lambda attr, value: not str_op(attr, value)` to `lambda attr, value: not str_op`. This means the lambda now returns a constant boolean (`False`) instead of evaluating the operator on the attribute and value. The new behavior is not exercised by any test in this diff, so negated filter specifications are effectively broken without detection.",
+     "suggested_fix": "Restore the original call semantics: `op = lambda attr, value: not str_op(attr, value)`.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "youtube_dl/YoutubeDL.py",
+    "line": 1081,
+    "severity": "medium",
+    "title": "Negated string operator lambda no longer calls the operator",
+    "explanation": "The lambda for negated string operators was changed from `lambda attr, value: not str_op(attr, value)` to `lambda attr, value: not str_op`. This means the lambda now returns a constant boolean (`False`) instead of evaluating the operator on the attribute and value. The new behavior is not exercised by any test in this diff, so negated filter specifications are effectively broken without detection.",
+    "suggested_fix": "Restore the original call semantics: `op = lambda attr, value: not str_op(attr, value)`.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/YoutubeDL.py",
+    "line": 1081,
+    "severity": "high",
+    "title": "Incorrect lambda for negated string operator",
+    "explanation": "The lambda for a negated string operator is defined as `lambda attr, value: not str_op` which ignores the arguments and returns the boolean negation of the function object `str_op`. This always evaluates to `False`, breaking filter logic for negated string operations. The original code correctly called `str_op(attr, value)` before negating the result.",
+    "suggested_fix": "Replace the lambda with `lambda attr, value: not str_op(attr, value)` to correctly apply the operator and then negate the result.",
+    "confidence": 0.98,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 54332,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 824,
+     "output_tokens": 214,
+     "cost_usd": 0.000252
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60323,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5143,
+     "output_tokens": 661,
+     "cost_usd": 0.00116805
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5967,
+   "output_tokens": 875,
+   "cost_usd": 0.00142005
+  },
+  "cost_inr": 0.1264,
+  "duration_ms": 114656,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 110.93,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 1219.52
+ }
+}

@@ -1,0 +1,260 @@
+{
+ "case_id": "bug-pandas-3",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "d7ccd0dbd20b",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch modifies Series methods to replace runtime TypeError checks for PeriodIndex and DatetimeIndex with assert statements that enforce the expected index type. This change aims to simplify the code by assuming the index is correct, but it introduces risk if asserts are disabled or the assumption fails.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Replaces explicit TypeError checks with assert statements, which are removed when Python is run with -O optimization, potentially allowing unsupported index types to pass silently.",
+    "Assumes the index is always of the expected type without handling error cases, which could lead to downstream errors if the assumption is violated."
+   ]
+  },
+  "findings": [
+   {
+    "file": "pandas/core/series.py",
+    "line": 4687,
+    "severity": "high",
+    "title": "Assert used instead of explicit TypeError check",
+    "explanation": "The code replaces a runtime TypeError raise with an assert. When Python is run with optimizations (-O), asserts are stripped, so unsupported index types will not be detected and the subsequent call to `self.index.to_timestamp` may raise obscure errors or produce incorrect results. This hides the original failure and removes proper error handling.",
+    "suggested_fix": "Replace the assert with an explicit type check that raises a TypeError, e.g.,\n```python\nif not isinstance(self.index, PeriodIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "high",
+    "title": "Assert used instead of explicit TypeError check for DatetimeIndex",
+    "explanation": "Similar to the previous change, an assert replaces a TypeError raise. If asserts are disabled, invalid index types will bypass the check, leading to later failures when `self.index.to_period` is called. This removes proper error handling and can cause hidden bugs.",
+    "suggested_fix": "Replace the assert with an explicit type check that raises a TypeError, e.g.,\n```python\nif not isinstance(self.index, DatetimeIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-1",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "pandas/core/series.py",
+     "line": 4687,
+     "severity": "high",
+     "title": "Assert replaces explicit TypeError check",
+     "explanation": "The original code raised a TypeError when the Series index was not a PeriodIndex. Replacing it with an assert means the check is skipped when Python is run with optimizations (-O), allowing unsupported index types to proceed and cause obscure downstream errors.",
+     "suggested_fix": "Replace the assert with the original explicit check, e.g.:\n```python\nif not isinstance(self.index, PeriodIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-0",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "pandas/core/series.py",
+     "line": 4714,
+     "severity": "high",
+     "title": "Assert replaces explicit TypeError check for DatetimeIndex",
+     "explanation": "Similarly, the assert for DatetimeIndex removes the runtime TypeError validation. When asserts are disabled, invalid index types will not be caught, leading to potential failures later in the method.",
+     "suggested_fix": "Restore the explicit type check:\n```python\nif not isinstance(self.index, DatetimeIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+     "confidence": 0.95,
+     "id": "u1-correctness-1",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   },
+   {
+    "finding": {
+     "file": "pandas/core/series.py",
+     "line": 4714,
+     "severity": "medium",
+     "title": "Missing test for assert bypass when Python is run with optimizations",
+     "explanation": "Similarly, the DatetimeIndex check was replaced with an assert at line 4714. Without tests covering the case where the index is not a DatetimeIndex under optimized execution, the method may silently accept invalid input.",
+     "suggested_fix": "Add a test that runs the method with a non\u2011PeriodIndex (e.g., a RangeIndex) while Python is started with optimizations (or mock assert behavior) and verifies that a TypeError or appropriate exception is still raised.",
+     "confidence": 0.95,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "pandas/core/series.py",
+    "line": 4687,
+    "severity": "high",
+    "title": "Assert used instead of explicit TypeError check",
+    "explanation": "The code replaces a runtime TypeError raise with an assert. When Python is run with optimizations (-O), asserts are stripped, so unsupported index types will not be detected and the subsequent call to `self.index.to_timestamp` may raise obscure errors or produce incorrect results. This hides the original failure and removes proper error handling.",
+    "suggested_fix": "Replace the assert with an explicit type check that raises a TypeError, e.g.,\n```python\nif not isinstance(self.index, PeriodIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "high",
+    "title": "Assert used instead of explicit TypeError check for DatetimeIndex",
+    "explanation": "Similar to the previous change, an assert replaces a TypeError raise. If asserts are disabled, invalid index types will bypass the check, leading to later failures when `self.index.to_period` is called. This removes proper error handling and can cause hidden bugs.",
+    "suggested_fix": "Replace the assert with an explicit type check that raises a TypeError, e.g.,\n```python\nif not isinstance(self.index, DatetimeIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-1",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "medium",
+    "title": "Missing test for assert bypass when Python is run with optimizations",
+    "explanation": "Similarly, the DatetimeIndex check was replaced with an assert at line 4714. Without tests covering the case where the index is not a DatetimeIndex under optimized execution, the method may silently accept invalid input.",
+    "suggested_fix": "Add a test that runs the method with a non\u2011PeriodIndex (e.g., a RangeIndex) while Python is started with optimizations (or mock assert behavior) and verifies that a TypeError or appropriate exception is still raised.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4687,
+    "severity": "high",
+    "title": "Assert replaces explicit TypeError check",
+    "explanation": "The original code raised a TypeError when the Series index was not a PeriodIndex. Replacing it with an assert means the check is skipped when Python is run with optimizations (-O), allowing unsupported index types to proceed and cause obscure downstream errors.",
+    "suggested_fix": "Replace the assert with the original explicit check, e.g.:\n```python\nif not isinstance(self.index, PeriodIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "high",
+    "title": "Assert replaces explicit TypeError check for DatetimeIndex",
+    "explanation": "Similarly, the assert for DatetimeIndex removes the runtime TypeError validation. When asserts are disabled, invalid index types will not be caught, leading to potential failures later in the method.",
+    "suggested_fix": "Restore the explicit type check:\n```python\nif not isinstance(self.index, DatetimeIndex):\n    raise TypeError(f\"unsupported Type {type(self.index).__name__}\")\n```",
+    "confidence": 0.95,
+    "id": "u1-correctness-1",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 824,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 966,
+     "output_tokens": 210,
+     "cost_usd": 0.00027089999999999997
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 62185,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5795,
+     "output_tokens": 1303,
+     "cost_usd": 0.00165105
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6761,
+   "output_tokens": 1513,
+   "cost_usd": 0.00192195
+  },
+  "cost_inr": 0.1711,
+  "duration_ms": 63010,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 60.94,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  },
+  "pacing_wait_s_cumulative_raw": 932.49
+ }
+}
