@@ -96,9 +96,25 @@
   <p class='pending'>Benchmark in progress: 42/160 reviews done (80 cases x 2 variants). Numbers are published here automatically once every case is reviewed and judged. Partial results are never shown.</p>
 
   <h2>Example review</h2>
-  <p>A real run on the demo pull request, which adds order search and discount codes with
-    planted bugs (<a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/demo/PLANTED_BUGS.md">answer key</a>).</p>
-  <p class='pending'>Example review not generated yet. Run <code>uv run reviewbot review demo/demo.diff --out demo/review_result.json</code>.</p>
+  <p>A real run of <code>reviewbot review</code> on the diff of the demo pull request, which
+    adds order search and discount codes with planted bugs
+    (<a href="https://github.com/Bitan02/AI-code-reviewer/blob/main/demo/PLANTED_BUGS.md">answer key</a>).
+    The model is not deterministic, so runs differ a little. See the live review that the
+    GitHub Action posted on
+    <a href="https://github.com/Bitan02/reviewbot-demo/pull/1">the demo PR</a>.</p>
+  <p class='note'>Complete · 3 comment(s) · 7,916+1,883 tokens · ₹0.206 · model groq:openai/gpt-oss-120b</p><article class='finding sev-high'><header><span class='badge'>high</span><span class='cat'>security</span><code>shop/orders.py:43</code></header><h4>SQL injection vulnerability in search_orders</h4><p>The function `search_orders` builds an SQL query by interpolating the `customer` argument directly into the query string using an f‑string. An attacker can supply a crafted `customer` value containing SQL syntax (e.g., `%&#x27; OR 1=1 --`) which will be executed by SQLite, allowing data leakage or manipulation.</p><details><summary>Suggested fix</summary><pre>Use a parameterized query instead of string interpolation, e.g.:\n```python\nrows = conn.execute(
+    &quot;SELECT * FROM orders WHERE customer LIKE ? ORDER BY id&quot;,
+    (f&quot;%{customer}%&quot;,)
+).fetchall()\n```</pre></details></article><article class='finding sev-medium'><header><span class='badge'>medium</span><span class='cat'>correctness</span><code>shop/orders.py:52</code></header><h4>Discount logic inverted and miscalculated</h4><p>The function `apply_discount` returns the original total when the discount is still valid (`today &lt; discount.expires_on`) and applies a reduction only when the code is expired. Additionally, the calculation `total_cents * discount.percent_off // 100` returns the discount amount, not the final price after discount. This contradicts the documented behavior and will give wrong prices.</p><details><summary>Suggested fix</summary><pre>Change the condition to apply the discount when the code is not expired and compute the final price correctly, e.g.:\n```python\nif today &lt;= discount.expires_on:\n    return total_cents * (100 - discount.percent_off) // 100\nreturn total_cents\n```</pre></details></article><article class='finding sev-high'><header><span class='badge'>high</span><span class='cat'>error handling</span><code>shop/orders.py:55</code></header><h4>Broad except clause swallows all exceptions in apply_discount</h4><p>The `except Exception:` block catches any exception (including unexpected ones like TypeError, AttributeError, or database errors) and silently discards it with `pass`. This hides failures, makes debugging difficult, and can lead to incorrect discount calculations without any indication of the underlying problem.</p><details><summary>Suggested fix</summary><pre>Catch only the expected `KeyError` for unknown discount codes and handle it explicitly. Let other exceptions propagate or log them.
+```python
+    try:
+        discount = CODES[code.upper()]
+    except KeyError:
+        return total_cents
+    if today &gt; discount.expires_on:
+        return total_cents * discount.percent_off // 100
+    return total_cents
+```</pre></details></article>
 
   <h2>Use it</h2>
   <p>As a GitHub Action, in the repository you want reviewed (add a <code>GROQ_API_KEY</code> secret):</p>

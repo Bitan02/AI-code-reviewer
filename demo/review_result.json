@@ -1,0 +1,281 @@
+{
+  "run_id": "72c18277c1ce",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+    "openai/gpt-oss-120b"
+  ],
+  "intent": {
+    "summary": "The update introduces order search capability and discount code handling. It adds a DiscountCode dataclass, a collection of predefined codes, a search_orders function to find orders by customer name, and an apply_discount function to adjust prices based on discount codes. These changes aim to extend order functionality with searching and promotional discounts.",
+    "change_type": "feature",
+    "risky_areas": [
+      "search_orders builds SQL query using f-string with user input, leading to possible SQL injection.",
+      "apply_discount logic appears inverted: discounts are applied only when the code is expired.",
+      "Broad except clause in apply_discount silently swallows all errors, hiding potential issues."
+    ]
+  },
+  "findings": [
+    {
+      "file": "shop/orders.py",
+      "line": 43,
+      "severity": "high",
+      "title": "SQL injection vulnerability in search_orders",
+      "explanation": "The function `search_orders` builds an SQL query by interpolating the `customer` argument directly into the query string using an f‑string. An attacker can supply a crafted `customer` value containing SQL syntax (e.g., `%' OR 1=1 --`) which will be executed by SQLite, allowing data leakage or manipulation.",
+      "suggested_fix": "Use a parameterized query instead of string interpolation, e.g.:\\n```python\\nrows = conn.execute(\n    \"SELECT * FROM orders WHERE customer LIKE ? ORDER BY id\",\n    (f\"%{customer}%\",)\n).fetchall()\\n```",
+      "confidence": 0.95,
+      "id": "u1-security-0",
+      "category": "security",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 52,
+      "severity": "medium",
+      "title": "Discount logic inverted and miscalculated",
+      "explanation": "The function `apply_discount` returns the original total when the discount is still valid (`today < discount.expires_on`) and applies a reduction only when the code is expired. Additionally, the calculation `total_cents * discount.percent_off // 100` returns the discount amount, not the final price after discount. This contradicts the documented behavior and will give wrong prices.",
+      "suggested_fix": "Change the condition to apply the discount when the code is not expired and compute the final price correctly, e.g.:\\n```python\\nif today <= discount.expires_on:\\n    return total_cents * (100 - discount.percent_off) // 100\\nreturn total_cents\\n```",
+      "confidence": 0.95,
+      "id": "u1-correctness-0",
+      "category": "correctness",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 55,
+      "severity": "high",
+      "title": "Broad except clause swallows all exceptions in apply_discount",
+      "explanation": "The `except Exception:` block catches any exception (including unexpected ones like TypeError, AttributeError, or database errors) and silently discards it with `pass`. This hides failures, makes debugging difficult, and can lead to incorrect discount calculations without any indication of the underlying problem.",
+      "suggested_fix": "Catch only the expected `KeyError` for unknown discount codes and handle it explicitly. Let other exceptions propagate or log them.\n```python\n    try:\n        discount = CODES[code.upper()]\n    except KeyError:\n        return total_cents\n    if today > discount.expires_on:\n        return total_cents * discount.percent_off // 100\n    return total_cents\n```",
+      "confidence": 0.95,
+      "id": "u1-error_handling-0",
+      "category": "error_handling",
+      "unit_id": "u1",
+      "source": "llm"
+    }
+  ],
+  "dropped": [
+    {
+      "finding": {
+        "file": "shop/orders.py",
+        "line": 43,
+        "severity": "medium",
+        "title": "search_orders builds SQL with unsanitized user input",
+        "explanation": "The function constructs the query using an f-string with the raw `customer` argument, so inputs containing SQL metacharacters (e.g., quotes, % or ; ) are not escaped. No test in this diff verifies that such inputs are handled safely or that the function returns correct results for edge‑case strings.",
+        "suggested_fix": "Use parameterised queries: `conn.execute(\"SELECT * FROM orders WHERE customer LIKE ? ORDER BY id\", (f\"%{customer}%\",))`.",
+        "confidence": 0.9,
+        "id": "u1-test_coverage-0",
+        "category": "test_coverage",
+        "unit_id": "u1",
+        "source": "llm"
+      },
+      "reason": "duplicate"
+    },
+    {
+      "finding": {
+        "file": "shop/orders.py",
+        "line": 52,
+        "severity": "low",
+        "title": "apply_discount does not apply discount for valid (non‑expired) codes",
+        "explanation": "When `today` is before `discount.expires_on`, the function returns `total_cents` unchanged, meaning a valid discount code has no effect. No test in this diff exercises the branch where the code is still valid, so the inverted logic goes unchecked.",
+        "suggested_fix": "Swap the condition or adjust the return: `if today >= discount.expires_on: return total_cents` else apply the discount.",
+        "confidence": 0.85,
+        "id": "u1-test_coverage-1",
+        "category": "test_coverage",
+        "unit_id": "u1",
+        "source": "llm"
+      },
+      "reason": "duplicate"
+    },
+    {
+      "finding": {
+        "file": "shop/orders.py",
+        "line": 55,
+        "severity": "low",
+        "title": "apply_discount silently swallows all exceptions",
+        "explanation": "A broad `except Exception` catches any error (including KeyError, TypeError, etc.) and then falls through to return the original price. No test verifies that unexpected errors are not hidden, so this behavior is untested.",
+        "suggested_fix": "Catch only the expected `KeyError` for unknown codes, or re‑raise unexpected exceptions.",
+        "confidence": 0.8,
+        "id": "u1-test_coverage-2",
+        "category": "test_coverage",
+        "unit_id": "u1",
+        "source": "llm"
+      },
+      "reason": "duplicate"
+    }
+  ],
+  "raw_findings": [
+    {
+      "file": "shop/orders.py",
+      "line": 43,
+      "severity": "high",
+      "title": "SQL injection vulnerability in search_orders",
+      "explanation": "The function `search_orders` builds an SQL query by interpolating the `customer` argument directly into the query string using an f‑string. An attacker can supply a crafted `customer` value containing SQL syntax (e.g., `%' OR 1=1 --`) which will be executed by SQLite, allowing data leakage or manipulation.",
+      "suggested_fix": "Use a parameterized query instead of string interpolation, e.g.:\\n```python\\nrows = conn.execute(\n    \"SELECT * FROM orders WHERE customer LIKE ? ORDER BY id\",\n    (f\"%{customer}%\",)\n).fetchall()\\n```",
+      "confidence": 0.95,
+      "id": "u1-security-0",
+      "category": "security",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 55,
+      "severity": "high",
+      "title": "Broad except clause swallows all exceptions in apply_discount",
+      "explanation": "The `except Exception:` block catches any exception (including unexpected ones like TypeError, AttributeError, or database errors) and silently discards it with `pass`. This hides failures, makes debugging difficult, and can lead to incorrect discount calculations without any indication of the underlying problem.",
+      "suggested_fix": "Catch only the expected `KeyError` for unknown discount codes and handle it explicitly. Let other exceptions propagate or log them.\n```python\n    try:\n        discount = CODES[code.upper()]\n    except KeyError:\n        return total_cents\n    if today > discount.expires_on:\n        return total_cents * discount.percent_off // 100\n    return total_cents\n```",
+      "confidence": 0.95,
+      "id": "u1-error_handling-0",
+      "category": "error_handling",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 43,
+      "severity": "medium",
+      "title": "search_orders builds SQL with unsanitized user input",
+      "explanation": "The function constructs the query using an f-string with the raw `customer` argument, so inputs containing SQL metacharacters (e.g., quotes, % or ; ) are not escaped. No test in this diff verifies that such inputs are handled safely or that the function returns correct results for edge‑case strings.",
+      "suggested_fix": "Use parameterised queries: `conn.execute(\"SELECT * FROM orders WHERE customer LIKE ? ORDER BY id\", (f\"%{customer}%\",))`.",
+      "confidence": 0.9,
+      "id": "u1-test_coverage-0",
+      "category": "test_coverage",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 52,
+      "severity": "low",
+      "title": "apply_discount does not apply discount for valid (non‑expired) codes",
+      "explanation": "When `today` is before `discount.expires_on`, the function returns `total_cents` unchanged, meaning a valid discount code has no effect. No test in this diff exercises the branch where the code is still valid, so the inverted logic goes unchecked.",
+      "suggested_fix": "Swap the condition or adjust the return: `if today >= discount.expires_on: return total_cents` else apply the discount.",
+      "confidence": 0.85,
+      "id": "u1-test_coverage-1",
+      "category": "test_coverage",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 55,
+      "severity": "low",
+      "title": "apply_discount silently swallows all exceptions",
+      "explanation": "A broad `except Exception` catches any error (including KeyError, TypeError, etc.) and then falls through to return the original price. No test verifies that unexpected errors are not hidden, so this behavior is untested.",
+      "suggested_fix": "Catch only the expected `KeyError` for unknown codes, or re‑raise unexpected exceptions.",
+      "confidence": 0.8,
+      "id": "u1-test_coverage-2",
+      "category": "test_coverage",
+      "unit_id": "u1",
+      "source": "llm"
+    },
+    {
+      "file": "shop/orders.py",
+      "line": 52,
+      "severity": "medium",
+      "title": "Discount logic inverted and miscalculated",
+      "explanation": "The function `apply_discount` returns the original total when the discount is still valid (`today < discount.expires_on`) and applies a reduction only when the code is expired. Additionally, the calculation `total_cents * discount.percent_off // 100` returns the discount amount, not the final price after discount. This contradicts the documented behavior and will give wrong prices.",
+      "suggested_fix": "Change the condition to apply the discount when the code is not expired and compute the final price correctly, e.g.:\\n```python\\nif today <= discount.expires_on:\\n    return total_cents * (100 - discount.percent_off) // 100\\nreturn total_cents\\n```",
+      "confidence": 0.95,
+      "id": "u1-correctness-0",
+      "category": "correctness",
+      "unit_id": "u1",
+      "source": "llm"
+    }
+  ],
+  "coverage": {
+    "complete": true,
+    "units_total": 1,
+    "passes_total": 4,
+    "passes_ok": 4,
+    "skipped_files": [],
+    "failures": [],
+    "intent_from_partial_diff": false,
+    "injection_suspected": false
+  },
+  "stages": [
+    {
+      "name": "plan",
+      "status": "ok",
+      "duration_ms": 0,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      }
+    },
+    {
+      "name": "guard",
+      "status": "ok",
+      "duration_ms": 0,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      }
+    },
+    {
+      "name": "understand",
+      "status": "ok",
+      "duration_ms": 1288,
+      "usage": {
+        "calls": 1,
+        "input_tokens": 1205,
+        "output_tokens": 232,
+        "cost_usd": 0.00031995
+      }
+    },
+    {
+      "name": "specialists",
+      "status": "ok",
+      "duration_ms": 61348,
+      "usage": {
+        "calls": 4,
+        "input_tokens": 6711,
+        "output_tokens": 1651,
+        "cost_usd": 0.00199725
+      }
+    },
+    {
+      "name": "aggregate",
+      "status": "ok",
+      "duration_ms": 0,
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      }
+    }
+  ],
+  "usage": {
+    "calls": 5,
+    "input_tokens": 7916,
+    "output_tokens": 1883,
+    "cost_usd": 0.0023171999999999997
+  },
+  "cost_inr": 0.2062,
+  "duration_ms": 62638,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 55.7,
+  "settings": {
+    "mode": "multi",
+    "unit_token_budget": 3000,
+    "context_lines": 5,
+    "understand_token_budget": 6000,
+    "confidence_threshold": 0.6,
+    "max_comments": 15,
+    "max_concurrency": 1,
+    "understand_max_output_tokens": 1500,
+    "specialist_max_output_tokens": 3000,
+    "max_units": 40,
+    "call_timeout_s": 90.0,
+    "run_deadline_s": 900.0,
+    "max_reasks": 1,
+    "max_attempts": 4
+  }
+}
