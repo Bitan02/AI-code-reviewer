@@ -12,6 +12,10 @@ Design choices:
   labels than a 1-10 score.
 - The fix diff, message and finding are all untrusted text, wrapped like everywhere else.
 - Validated against human labels on 20 cases before any detection number is trusted.
+- v2 (2026-12-02): the prompt now says the reviewer saw the *bug-introducing* change, i.e.
+  the fix reversed. v1 didn't, so it rejected correct comments like "this PR removes X"
+  (when the fix adds X back) as "backwards". v1 verdicts are kept in
+  benchmark/results/judgments_v1.jsonl; see docs/WHAT_BROKE.md.
 """
 
 from __future__ import annotations
@@ -20,6 +24,8 @@ from pydantic import BaseModel, Field
 
 from reviewbot.models import Finding
 from reviewbot.prompts import UNTRUSTED_RULES, wrap_untrusted
+
+JUDGE_PROMPT_VERSION = "v2"
 
 
 class JudgeVerdict(BaseModel):
@@ -30,10 +36,18 @@ class JudgeVerdict(BaseModel):
 SYSTEM = f"""\
 You are grading an automated code reviewer against known ground truth.
 
+How the benchmark works (read carefully, it decides the direction of everything):
+- The reviewer was shown a pull request that INTRODUCES the bug: the change from the fixed
+  code to the buggy code. That is the developer's fix *reversed*.
+- So if the fix ADDS a line, the reviewer saw a PR that REMOVES it, and the other way round.
+  A comment like "this change removes X, which breaks Y" is the correct reading when the
+  fix adds X back. Never mark a comment wrong for describing the change in that direction.
+
 You get:
 1. The REAL BUG: the developer's fix (a diff from the buggy code to the fixed code) and the
    fix's commit message.
-2. ONE COMMENT the reviewer left on the buggy code, near the location of the fix.
+2. ONE COMMENT the reviewer left on the bug-introducing pull request, near the location of
+   the fix.
 
 Decide whether the comment identifies the same defect the fix addresses: a developer reading
 the comment would be led to the actual bug. It does not need to propose the identical fix.
@@ -60,6 +74,7 @@ def build_user(*, fix_diff: str, fix_message: str, finding: Finding, nonce: str)
         f"{wrap_untrusted('FIX_MESSAGE', fix_message.strip()[:1500], nonce)}\n\n"
         "REAL BUG — the developer's fix (buggy -> fixed):\n"
         f"{wrap_untrusted('FIX_DIFF', fix_diff, nonce)}\n\n"
-        "THE REVIEWER'S COMMENT on the buggy code:\n"
+        "THE REVIEWER'S COMMENT on the bug-introducing PR (fixed -> buggy, i.e. the fix "
+        "reversed):\n"
         f"{wrap_untrusted('COMMENT', comment, nonce)}"
     )

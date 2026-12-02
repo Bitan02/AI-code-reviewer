@@ -1,0 +1,110 @@
+{
+  "findings_judged_by_both": 50,
+  "yes_v1": 30,
+  "yes_v2": 44,
+  "flipped_no_to_yes": 14,
+  "flipped_yes_to_no": 0,
+  "bug_cases_with_a_match_v1": 24,
+  "bug_cases_with_a_match_v2": 36,
+  "note": "Counts over findings judged by both prompts (all variants and thresholds). Headline detection uses multi/t=0.6 in summary.json, judged with v2.",
+  "flips": [
+    {
+      "key": "08da40787c72062c",
+      "case_id": "bug-httpie-4",
+      "title": "Case-insensitive 'Host' header not detected after copying headers",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "24efc66e1ae9c578",
+      "case_id": "bug-spacy-4",
+      "title": "Missing test for '_' head value causing ValueError",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "27975e9384ae9d6c",
+      "case_id": "bug-black-4",
+      "title": "Unconditional subtraction may raise exception when previous_after is undefined",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "39d0f227d46f32cb",
+      "case_id": "bug-youtube-dl-11",
+      "title": "Removed type check breaks non-string inputs",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "4638b2db69863ada",
+      "case_id": "bug-fastapi-15",
+      "title": "Removed WebSocketRoute inclusion not covered by tests",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "477c96450d9a017f",
+      "case_id": "bug-cookiecutter-3",
+      "title": "Missing test for default=None behavior after removing show_choices",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "4db6efcdd01dbc48",
+      "case_id": "bug-thefuck-15",
+      "title": "Missing test for match when only original error is present",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "67c32dbc0d944145",
+      "case_id": "bug-spacy-10",
+      "title": "Removed error code E171 may cause AttributeError",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "75330df23bdf7dfa",
+      "case_id": "bug-tornado-2",
+      "title": "Chunked output enabled even when Transfer-Encoding is set to a non-chunked value",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "a4014c03aea01eac",
+      "case_id": "bug-keras-7",
+      "title": "Incorrect removal of axis argument in np.squeeze call",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "ae8f5d546f9357f7",
+      "case_id": "bug-youtube-dl-22",
+      "title": "Removal of quoted string capture breaks filter parsing",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "aee08b4fdc799521",
+      "case_id": "bug-spacy-5",
+      "title": "Changed argument order for _pipe not covered by tests",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "c96d0e3b89e6f6ae",
+      "case_id": "bug-scrapy-27",
+      "title": "Missing test for request-level handle_httpstatus_all and handle_httpstatus_list behavior",
+      "v1": false,
+      "v2": true
+    },
+    {
+      "key": "eabbaca5fb828eba",
+      "case_id": "bug-sanic-1",
+      "title": "Response middleware order change not covered by tests",
+      "v1": false,
+      "v2": true
+    }
+  ]
+}

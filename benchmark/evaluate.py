@@ -23,8 +23,8 @@ from typing import Any
 import httpx
 
 from reviewbot.bench.dataset import BenchCase
+from reviewbot.bench.judge import JUDGE_PROMPT_VERSION, JudgeVerdict, build_user
 from reviewbot.bench.judge import SYSTEM as JUDGE_SYSTEM
-from reviewbot.bench.judge import JudgeVerdict, build_user
 from reviewbot.bench.scoring import (
     CaseOutcome,
     final_findings,
@@ -106,7 +106,8 @@ async def judge_missing(candidates: list[tuple[BenchCase, Finding]],
                         "category": f.category.value, "title": f.title,
                         "explanation": f.explanation, "matches": r.value.matches,
                         "reasoning": r.value.reasoning,
-                        "judge": f"{JUDGE_MODEL} ({r.served_model})"}
+                        "judge": f"{JUDGE_MODEL} ({r.served_model})",
+                        "judge_prompt": JUDGE_PROMPT_VERSION}
                     cache[key] = row
                     fh.write(json.dumps(row) + "\n")
                     fh.flush()
@@ -199,7 +200,8 @@ def main() -> int:
     unjudged = [k for k in candidates if k not in verdicts]
 
     summary: dict[str, Any] = {"variants": {}, "unjudged_candidates": len(unjudged),
-                               "judge": JUDGE_MODEL, "max_comments": MAX_COMMENTS,
+                               "judge": JUDGE_MODEL, "judge_prompt": JUDGE_PROMPT_VERSION,
+                               "max_comments": MAX_COMMENTS,
                                "thresholds": FILTERS}
     per_case: dict[str, list[dict[str, Any]]] = {}
     for label, by_case in finals.items():

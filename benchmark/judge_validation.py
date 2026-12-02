@@ -49,6 +49,11 @@ def make_sheet() -> None:
         "# Judge validation: label 20 reviewer comments",
         "",
         "For each item, read the developer's real fix and the reviewer's comment. Answer:",
+        "",
+        "Important: the reviewer saw the change that *introduced* the bug, which is the fix",
+        "below *reversed*. If the fix adds a line, the reviewer saw a PR removing it, so",
+        "'this PR removes X' is the right reading when the fix adds X back.",
+        "",
         "**does the comment identify the actual bug that the fix addresses?**",
         "(It doesn't need to propose the same fix. Generic advice like 'add tests' or",
         "'validate input' without naming the defect = no.)",
@@ -64,7 +69,8 @@ def make_sheet() -> None:
             (build / "message.txt").read_text(encoding="utf-8").strip()[:600], "```", "",
             "Developer's fix (buggy → fixed):", "```diff",
             (build / "fix.diff").read_text(encoding="utf-8").strip(), "```", "",
-            f"**Reviewer's comment** (line {r['line']}, {r['category']}):", "",
+            f"**Reviewer's comment on the bug-introducing PR** (line {r['line']}, "
+            f"{r['category']}):", "",
             f"> **{r['title']}**", ">",
             *[f"> {ln}" for ln in str(r["explanation"]).splitlines()], "",
         ]
@@ -87,8 +93,18 @@ def cohen_kappa(a: list[bool], b: list[bool]) -> float:
     return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
 
 
+def agreement_with(human: list[bool], judge: list[bool]) -> dict[str, float]:
+    return {"agreement": round(sum(h == j for h, j in zip(human, judge, strict=True))
+                               / len(human), 4),
+            "cohen_kappa": round(cohen_kappa(human, judge), 4)}
+
+
 def score() -> int:
     verdicts = {str(r["key"]): bool(r["matches"]) for r in load_judgments()}
+    v1_path = RESULTS / "judgments_v1.jsonl"
+    v1 = ({json.loads(x)["key"]: bool(json.loads(x)["matches"])
+           for x in v1_path.read_text(encoding="utf-8").splitlines() if x}
+          if v1_path.exists() else {})
     with LABELS.open(encoding="utf-8") as fh:
         rows = [r for r in csv.DictReader(fh)]
     labeled = [r for r in rows if r["label"].strip().lower() in ("yes", "no")]
@@ -111,6 +127,11 @@ def score() -> int:
         "disagreements": [r["key"] for r, h, j in zip(labeled, human, judge, strict=True)
                           if h != j],
     }
+    # The same human labels against the old (v1) judge, where it judged the same finding.
+    both = [(h, v1[r["key"]]) for r, h in zip(labeled, human, strict=True) if r["key"] in v1]
+    if both:
+        out["judge_v1_on_same_items"] = {"n": len(both), **agreement_with(
+            [h for h, _ in both], [j for _, j in both])}
     (RESULTS / "judge_validation.json").write_text(json.dumps(out, indent=2),
                                                    encoding="utf-8")
     print(json.dumps(out, indent=2))
