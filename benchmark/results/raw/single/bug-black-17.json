@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-black-17",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "c65e3ee0bc56",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "black.py",
+    "line": 626,
+    "severity": "high",
+    "title": "IndexError on empty string when checking last character",
+    "explanation": "Changing `src_txt[-1:] != \"\n\"` to `src_txt[-1] != \"\n\"` introduces a potential `IndexError: string index out of range` when `src_txt` is an empty string (`\"\"`), because `src_txt[-1]` throws an IndexError on empty strings whereas `src_txt[-1:]` safely returns `\"\"`.",
+    "suggested_fix": "Change back to `src_txt[-1:] != \"\n\"` or check `if src_txt and src_txt[-1] != \"\n\":",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "black.py",
+    "line": 626,
+    "severity": "high",
+    "title": "IndexError on empty string when checking last character",
+    "explanation": "Changing `src_txt[-1:] != \"\n\"` to `src_txt[-1] != \"\n\"` introduces a potential `IndexError: string index out of range` when `src_txt` is an empty string (`\"\"`), because `src_txt[-1]` throws an IndexError on empty strings whereas `src_txt[-1:]` safely returns `\"\"`.",
+    "suggested_fix": "Change back to `src_txt[-1:] != \"\n\"` or check `if src_txt and src_txt[-1] != \"\n\":",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1746,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1355,
+     "output_tokens": 219,
+     "cost_usd": 0.000954
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1355,
+   "output_tokens": 219,
+   "cost_usd": 0.000954
+  },
+  "cost_inr": 0.0849,
+  "duration_ms": 1746,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

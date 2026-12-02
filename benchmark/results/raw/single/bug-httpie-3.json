@@ -1,0 +1,168 @@
+{
+ "case_id": "bug-httpie-3",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "961eae1daedc",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "medium",
+    "title": "AttributeError on None header value",
+    "explanation": "The code removes the check for `value is None` while still calling `value.decode('utf8')` on line 104. If any request header value is `None`, this will raise an AttributeError and crash the session update.",
+    "suggested_fix": "Restore the check for `if value is None: continue` before decoding.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "httpie/sessions.py",
+     "line": 104,
+     "severity": "low",
+     "title": "Missing test coverage for removal of None header check",
+     "explanation": "No test in this diff covers the behavior where a header value is None or missing the prior check.",
+     "suggested_fix": "Add a test case verifying session update with None header values if permitted, or ensure tests cover this code path.",
+     "confidence": 0.8,
+     "id": "u1-single-1",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "medium",
+    "title": "AttributeError on None header value",
+    "explanation": "The code removes the check for `value is None` while still calling `value.decode('utf8')` on line 104. If any request header value is `None`, this will raise an AttributeError and crash the session update.",
+    "suggested_fix": "Restore the check for `if value is None: continue` before decoding.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "httpie/sessions.py",
+    "line": 104,
+    "severity": "low",
+    "title": "Missing test coverage for removal of None header check",
+    "explanation": "No test in this diff covers the behavior where a header value is None or missing the prior check.",
+    "suggested_fix": "Add a test case verifying session update with None header values if permitted, or ensure tests cover this code path.",
+    "confidence": 0.8,
+    "id": "u1-single-1",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 41324,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1106,
+     "output_tokens": 292,
+     "cost_usd": 0.0010618
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1106,
+   "output_tokens": 292,
+   "cost_usd": 0.0010618
+  },
+  "cost_inr": 0.0945,
+  "duration_ms": 41325,
+  "llm_attempts": 2,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

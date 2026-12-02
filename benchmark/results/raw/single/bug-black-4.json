@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-black-4",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "b9735120107a",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "black.py",
+    "line": 1483,
+    "severity": "high",
+    "title": "Removal of check for previous_line being None can cause negative or incorrect empty line calculation",
+    "explanation": "By removing the check `if self.previous_line is None else before - self.previous_after`, the code now unconditionally subtracts `self.previous_after` from `before`. At the beginning of a file, `self.previous_after` might still hold a non-zero value from some state or initialization, or subtracting it when there is no previous line can cause incorrect spacing at the start of the file.",
+    "suggested_fix": "Restore the check for previous_line being None or ensure previous_after is correctly handled when previous_line is None.",
+    "confidence": 0.85,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "black.py",
+    "line": 1483,
+    "severity": "high",
+    "title": "Removal of check for previous_line being None can cause negative or incorrect empty line calculation",
+    "explanation": "By removing the check `if self.previous_line is None else before - self.previous_after`, the code now unconditionally subtracts `self.previous_after` from `before`. At the beginning of a file, `self.previous_after` might still hold a non-zero value from some state or initialization, or subtracting it when there is no previous line can cause incorrect spacing at the start of the file.",
+    "suggested_fix": "Restore the check for previous_line being None or ensure previous_after is correctly handled when previous_line is None.",
+    "confidence": 0.85,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1305,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1241,
+     "output_tokens": 217,
+     "cost_usd": 0.0009147999999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1241,
+   "output_tokens": 217,
+   "cost_usd": 0.0009147999999999999
+  },
+  "cost_inr": 0.0814,
+  "duration_ms": 1306,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

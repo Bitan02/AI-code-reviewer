@@ -1,0 +1,235 @@
+{
+  "variants": {
+    "multi/t=0.0": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 40,
+      "bugs_hit_exact_line": 35,
+      "bugs_caught": 36,
+      "detection_rate": 0.9,
+      "detection_ci95": [
+        0.7695,
+        0.9604
+      ],
+      "false_alarms_per_clean_pr": 0.5,
+      "clean_prs_with_zero_findings": 24,
+      "total_findings": 69,
+      "matched_findings": 43,
+      "precision": 0.6232,
+      "cost_inr_per_review": 0.1392,
+      "latency_s_per_review": 56.08,
+      "latency_s_excl_rate_limit_wait": 6.07
+    },
+    "multi/t=0.6": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 40,
+      "bugs_hit_exact_line": 35,
+      "bugs_caught": 36,
+      "detection_rate": 0.9,
+      "detection_ci95": [
+        0.7695,
+        0.9604
+      ],
+      "false_alarms_per_clean_pr": 0.5,
+      "clean_prs_with_zero_findings": 24,
+      "total_findings": 69,
+      "matched_findings": 43,
+      "precision": 0.6232,
+      "cost_inr_per_review": 0.1392,
+      "latency_s_per_review": 56.08,
+      "latency_s_excl_rate_limit_wait": 6.07
+    },
+    "multi/t=0.8": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 39,
+      "bugs_hit_exact_line": 35,
+      "bugs_caught": 35,
+      "detection_rate": 0.875,
+      "detection_ci95": [
+        0.7389,
+        0.9454
+      ],
+      "false_alarms_per_clean_pr": 0.5,
+      "clean_prs_with_zero_findings": 24,
+      "total_findings": 67,
+      "matched_findings": 42,
+      "precision": 0.6269,
+      "cost_inr_per_review": 0.1392,
+      "latency_s_per_review": 56.08,
+      "latency_s_excl_rate_limit_wait": 6.07
+    },
+    "multi/t=0.9": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 34,
+      "bugs_hit_exact_line": 30,
+      "bugs_caught": 33,
+      "detection_rate": 0.825,
+      "detection_ci95": [
+        0.6805,
+        0.9125
+      ],
+      "false_alarms_per_clean_pr": 0.475,
+      "clean_prs_with_zero_findings": 24,
+      "total_findings": 60,
+      "matched_findings": 39,
+      "precision": 0.65,
+      "cost_inr_per_review": 0.1392,
+      "latency_s_per_review": 56.08,
+      "latency_s_excl_rate_limit_wait": 6.07
+    },
+    "multi/t=1.0": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 0,
+      "bugs_hit_exact_line": 0,
+      "bugs_caught": 0,
+      "detection_rate": 0.0,
+      "detection_ci95": [
+        0.0,
+        0.0876
+      ],
+      "false_alarms_per_clean_pr": 0.0,
+      "clean_prs_with_zero_findings": 40,
+      "total_findings": 0,
+      "matched_findings": 0,
+      "precision": 0.0,
+      "cost_inr_per_review": 0.1392,
+      "latency_s_per_review": 56.08,
+      "latency_s_excl_rate_limit_wait": 6.07
+    },
+    "single/t=0.0": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 20,
+      "bugs_hit_exact_line": 18,
+      "bugs_caught": 18,
+      "detection_rate": 0.45,
+      "detection_ci95": [
+        0.3071,
+        0.6017
+      ],
+      "false_alarms_per_clean_pr": 0.075,
+      "clean_prs_with_zero_findings": 38,
+      "total_findings": 24,
+      "matched_findings": 19,
+      "precision": 0.7917,
+      "cost_inr_per_review": 0.0459,
+      "latency_s_per_review": 3.18,
+      "latency_s_excl_rate_limit_wait": 3.18
+    },
+    "single/t=0.6": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 20,
+      "bugs_hit_exact_line": 18,
+      "bugs_caught": 18,
+      "detection_rate": 0.45,
+      "detection_ci95": [
+        0.3071,
+        0.6017
+      ],
+      "false_alarms_per_clean_pr": 0.075,
+      "clean_prs_with_zero_findings": 38,
+      "total_findings": 24,
+      "matched_findings": 19,
+      "precision": 0.7917,
+      "cost_inr_per_review": 0.0459,
+      "latency_s_per_review": 3.18,
+      "latency_s_excl_rate_limit_wait": 3.18
+    },
+    "single/t=0.8": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 20,
+      "bugs_hit_exact_line": 18,
+      "bugs_caught": 18,
+      "detection_rate": 0.45,
+      "detection_ci95": [
+        0.3071,
+        0.6017
+      ],
+      "false_alarms_per_clean_pr": 0.05,
+      "clean_prs_with_zero_findings": 38,
+      "total_findings": 23,
+      "matched_findings": 19,
+      "precision": 0.8261,
+      "cost_inr_per_review": 0.0459,
+      "latency_s_per_review": 3.18,
+      "latency_s_excl_rate_limit_wait": 3.18
+    },
+    "single/t=0.9": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 15,
+      "bugs_hit_exact_line": 14,
+      "bugs_caught": 14,
+      "detection_rate": 0.35,
+      "detection_ci95": [
+        0.2213,
+        0.5049
+      ],
+      "false_alarms_per_clean_pr": 0.025,
+      "clean_prs_with_zero_findings": 39,
+      "total_findings": 17,
+      "matched_findings": 15,
+      "precision": 0.8824,
+      "cost_inr_per_review": 0.0459,
+      "latency_s_per_review": 3.18,
+      "latency_s_excl_rate_limit_wait": 3.18
+    },
+    "single/t=1.0": {
+      "bug_cases": 40,
+      "clean_cases": 40,
+      "incomplete_cases": 0,
+      "bugs_located": 1,
+      "bugs_hit_exact_line": 1,
+      "bugs_caught": 1,
+      "detection_rate": 0.025,
+      "detection_ci95": [
+        0.0044,
+        0.1288
+      ],
+      "false_alarms_per_clean_pr": 0.0,
+      "clean_prs_with_zero_findings": 40,
+      "total_findings": 1,
+      "matched_findings": 1,
+      "precision": 1.0,
+      "cost_inr_per_review": 0.0459,
+      "latency_s_per_review": 3.18,
+      "latency_s_excl_rate_limit_wait": 3.18
+    }
+  },
+  "unjudged_candidates": 0,
+  "judge": "gemini:gemini-3.5-flash-lite",
+  "judge_prompt": "v2",
+  "max_comments": 15,
+  "thresholds": {
+    "t=0.0": 0.0,
+    "t=0.6": 0.6,
+    "t=0.8": 0.8,
+    "t=0.9": 0.9,
+    "t=1.0": 1.0
+  },
+  "reviewer_models": {
+    "multi": {
+      "groq:openai/gpt-oss-120b": 63,
+      "gemini:gemini-3.5-flash-lite": 17
+    },
+    "single": {
+      "gemini:gemini-3.5-flash-lite": 78,
+      "groq:openai/gpt-oss-120b": 2
+    }
+  }
+}

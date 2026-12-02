@@ -1,0 +1,117 @@
+{
+ "case_id": "clean-ansible-65013c4001",
+ "variant": "multi",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "a17d3de76875",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": {
+   "summary": "This change updates the `consul_session` module in Ansible to pass the `verify` parameter to the Consul API client using the module's `validate_certs` parameter. This enables proper SSL certificate validation control when communicating with Consul.",
+   "change_type": "feature",
+   "risky_areas": [
+    "consul API connection initialization",
+    "SSL certificate validation behavior changes"
+   ]
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1032,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 755,
+     "output_tokens": 98,
+     "cost_usd": 0.0004715
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 51606,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4230,
+     "output_tokens": 28,
+     "cost_usd": 0.001339
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 4985,
+   "output_tokens": 126,
+   "cost_usd": 0.0018104999999999998
+  },
+  "cost_inr": 0.1611,
+  "duration_ms": 52639,
+  "llm_attempts": 7,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

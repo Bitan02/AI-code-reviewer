@@ -1,0 +1,164 @@
+{
+ "case_id": "bug-pandas-3",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "462676abd511",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "pandas/core/series.py",
+    "line": 4687,
+    "severity": "high",
+    "title": "Replaced runtime TypeError check with assert statement",
+    "explanation": "Replacing a runtime type check with an `assert` statement means that if Python is run with optimizations enabled (-O), the assertion will be stripped out, causing `self.index.to_timestamp` to fail with an AttributeError or unexpected behavior instead of raising a clean TypeError.",
+    "suggested_fix": "Restore the runtime check: if not isinstance(self.index, PeriodIndex): raise TypeError(f\"unsupported Type {type(self.index).__name__}\")",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "high",
+    "title": "Replaced runtime TypeError check with assert statement",
+    "explanation": "Replacing a runtime type check with an `assert` statement means that if Python is run with optimizations enabled (-O), the assertion will be stripped out, causing `self.index.to_period` to fail with an AttributeError or unexpected behavior instead of raising a clean TypeError.",
+    "suggested_fix": "Restore the runtime check: if not isinstance(self.index, DatetimeIndex): raise TypeError(f\"unsupported Type {type(self.index).__name__}\")",
+    "confidence": 0.95,
+    "id": "u1-single-1",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "pandas/core/series.py",
+    "line": 4687,
+    "severity": "high",
+    "title": "Replaced runtime TypeError check with assert statement",
+    "explanation": "Replacing a runtime type check with an `assert` statement means that if Python is run with optimizations enabled (-O), the assertion will be stripped out, causing `self.index.to_timestamp` to fail with an AttributeError or unexpected behavior instead of raising a clean TypeError.",
+    "suggested_fix": "Restore the runtime check: if not isinstance(self.index, PeriodIndex): raise TypeError(f\"unsupported Type {type(self.index).__name__}\")",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "pandas/core/series.py",
+    "line": 4714,
+    "severity": "high",
+    "title": "Replaced runtime TypeError check with assert statement",
+    "explanation": "Replacing a runtime type check with an `assert` statement means that if Python is run with optimizations enabled (-O), the assertion will be stripped out, causing `self.index.to_period` to fail with an AttributeError or unexpected behavior instead of raising a clean TypeError.",
+    "suggested_fix": "Restore the runtime check: if not isinstance(self.index, DatetimeIndex): raise TypeError(f\"unsupported Type {type(self.index).__name__}\")",
+    "confidence": 0.95,
+    "id": "u1-single-1",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1604,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1350,
+     "output_tokens": 373,
+     "cost_usd": 0.0013375
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1350,
+   "output_tokens": 373,
+   "cost_usd": 0.0013375
+  },
+  "cost_inr": 0.119,
+  "duration_ms": 1606,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

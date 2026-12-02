@@ -1,0 +1,138 @@
+{
+ "case_id": "clean-keras-dcb5e3cf15",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "b48bc1b693b0",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "examples/mnist_acgan.py",
+    "line": 83,
+    "severity": "high",
+    "title": "Dimension mismatch in Hadamard product between latent space and embedding",
+    "explanation": "The latent input has shape (latent_size,) resulting in a 2D tensor of shape (batch_size, latent_size). The Embedding layer with input image_class of shape (1,) outputs a 3D tensor of shape (batch_size, 1, latent_size). Removing Flatten causes layers.multiply to attempt multiplying tensors of shape (batch_size, latent_size) and (batch_size, 1, latent_size), which will fail due to incompatible shapes or broadcast incorrectly.",
+    "suggested_fix": "Keep Flatten()(Embedding(...)) or squeeze the embedding dimension so both tensors have the shape (batch_size, latent_size).",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "examples/mnist_acgan.py",
+    "line": 83,
+    "severity": "high",
+    "title": "Dimension mismatch in Hadamard product between latent space and embedding",
+    "explanation": "The latent input has shape (latent_size,) resulting in a 2D tensor of shape (batch_size, latent_size). The Embedding layer with input image_class of shape (1,) outputs a 3D tensor of shape (batch_size, 1, latent_size). Removing Flatten causes layers.multiply to attempt multiplying tensors of shape (batch_size, latent_size) and (batch_size, 1, latent_size), which will fail due to incompatible shapes or broadcast incorrectly.",
+    "suggested_fix": "Keep Flatten()(Embedding(...)) or squeeze the embedding dimension so both tensors have the shape (batch_size, latent_size).",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1166,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1148,
+     "output_tokens": 236,
+     "cost_usd": 0.0009343999999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1148,
+   "output_tokens": 236,
+   "cost_usd": 0.0009343999999999999
+  },
+  "cost_inr": 0.0832,
+  "duration_ms": 1167,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "case_id": "clean-fastapi-e9f2a3c291",
+ "variant": "multi",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "be1a87844093",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": {
+   "summary": "This change updates the tutorial source file renaming script to skip processing the \"bigger_applications\" directory. Additionally, it ensures that non-Python files or \"__init__.py\" files retain their original names when copied to the output directory instead of being renamed to the \"tutorial{index}.py\" pattern.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "File renaming logic modifications could affect the structure or naming of tutorial source files."
+   ]
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1433,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 923,
+     "output_tokens": 112,
+     "cost_usd": 0.0005568999999999999
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 2432,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4982,
+     "output_tokens": 32,
+     "cost_usd": 0.0015746000000000002
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5905,
+   "output_tokens": 144,
+   "cost_usd": 0.0021315
+  },
+  "cost_inr": 0.1897,
+  "duration_ms": 3865,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

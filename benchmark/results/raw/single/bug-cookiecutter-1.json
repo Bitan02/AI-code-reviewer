@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-cookiecutter-1",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "16955c032cdd",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "cookiecutter/generate.py",
+    "line": 85,
+    "severity": "medium",
+    "title": "Removed explicit UTF-8 encoding when opening context file",
+    "explanation": "Removing explicit encoding='utf-8' when opening the context file causes open() to fall back to the platform default encoding (e.g., cp1252 on Windows), which will raise a UnicodeDecodeError if the JSON file contains non-ASCII characters and is run on a system with a non-UTF-8 default encoding.",
+    "suggested_fix": "Restore the encoding parameter: with open(context_file, encoding='utf-8') as file_handle:",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "cookiecutter/generate.py",
+    "line": 85,
+    "severity": "medium",
+    "title": "Removed explicit UTF-8 encoding when opening context file",
+    "explanation": "Removing explicit encoding='utf-8' when opening the context file causes open() to fall back to the platform default encoding (e.g., cp1252 on Windows), which will raise a UnicodeDecodeError if the JSON file contains non-ASCII characters and is run on a system with a non-UTF-8 default encoding.",
+    "suggested_fix": "Restore the encoding parameter: with open(context_file, encoding='utf-8') as file_handle:",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1153,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1158,
+     "output_tokens": 192,
+     "cost_usd": 0.0008273999999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1158,
+   "output_tokens": 192,
+   "cost_usd": 0.0008273999999999999
+  },
+  "cost_inr": 0.0736,
+  "duration_ms": 1154,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

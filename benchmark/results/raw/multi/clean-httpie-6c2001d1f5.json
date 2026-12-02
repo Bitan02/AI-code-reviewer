@@ -1,0 +1,116 @@
+{
+ "case_id": "clean-httpie-6c2001d1f5",
+ "variant": "multi",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "c7fb9f67b3ae",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": {
+   "summary": "This change updates the default configuration directory logic in httpie/config.py to first check for an environment variable named HTTPIE_CONFIG_DIR. If the environment variable is not set, it falls back to the existing default paths based on the operating system. This allows users to customize the location of the configuration directory via environment variables.",
+   "change_type": "feature",
+   "risky_areas": [
+    "Environment variable handling and path expansion"
+   ]
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1065,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 731,
+     "output_tokens": 110,
+     "cost_usd": 0.0004942999999999999
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1741,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4226,
+     "output_tokens": 20,
+     "cost_usd": 0.0013178
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 4957,
+   "output_tokens": 130,
+   "cost_usd": 0.0018120999999999999
+  },
+  "cost_inr": 0.1613,
+  "duration_ms": 2807,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

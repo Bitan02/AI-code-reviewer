@@ -1,0 +1,114 @@
+{
+ "case_id": "clean-black-e41844feb7",
+ "variant": "multi",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "3c1a230d40bf",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": {
+   "summary": "This change removes a debug print statement ('print(\"no pseudomatch\")') from the tokenize module in blib2to3. It cleans up unnecessary console output when a pseudomatch is not found during token generation.",
+   "change_type": "refactor",
+   "risky_areas": []
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 841,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 742,
+     "output_tokens": 75,
+     "cost_usd": 0.00041010000000000005
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1960,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4142,
+     "output_tokens": 28,
+     "cost_usd": 0.0013126
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 4884,
+   "output_tokens": 103,
+   "cost_usd": 0.0017227
+  },
+  "cost_inr": 0.1533,
+  "duration_ms": 2802,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "case_id": "clean-spacy-c39c13f26b",
+ "variant": "multi",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "6f64d1e99c0d",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": {
+   "summary": "This change updates the paired orthographic variants for the German language defaults in spaCy. Specifically, it adds single and double guillemets (French quotation marks used in German typography) to the paired orth variants definition.",
+   "change_type": "config",
+   "risky_areas": []
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 50796,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 853,
+     "output_tokens": 71,
+     "cost_usd": 0.00043339999999999996
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 2778,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4586,
+     "output_tokens": 36,
+     "cost_usd": 0.0014658
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5439,
+   "output_tokens": 107,
+   "cost_usd": 0.0018992
+  },
+  "cost_inr": 0.169,
+  "duration_ms": 53574,
+  "llm_attempts": 6,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

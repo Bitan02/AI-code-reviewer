@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-keras-7",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "0b077221e91c",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "keras/wrappers/scikit_learn.py",
+    "line": 323,
+    "severity": "medium",
+    "title": "Unconstrained squeeze on model predictions",
+    "explanation": "Removing `axis=-1` from `np.squeeze()` means that if the prediction output has a batch size of 1, it will also be squeezed (reduced to a scalar), altering the expected shape `(n_samples,)` for KerasRegressor and potentially breaking downstream code expecting a 1D array.",
+    "suggested_fix": "Restore `axis=-1` to ensure only the final singleton dimension is squeezed: return np.squeeze(self.model.predict(x, **kwargs), axis=-1)",
+    "confidence": 0.85,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "keras/wrappers/scikit_learn.py",
+    "line": 323,
+    "severity": "medium",
+    "title": "Unconstrained squeeze on model predictions",
+    "explanation": "Removing `axis=-1` from `np.squeeze()` means that if the prediction output has a batch size of 1, it will also be squeezed (reduced to a scalar), altering the expected shape `(n_samples,)` for KerasRegressor and potentially breaking downstream code expecting a 1D array.",
+    "suggested_fix": "Restore `axis=-1` to ensure only the final singleton dimension is squeezed: return np.squeeze(self.model.predict(x, **kwargs), axis=-1)",
+    "confidence": 0.85,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1599,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1167,
+     "output_tokens": 202,
+     "cost_usd": 0.0008550999999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1167,
+   "output_tokens": 202,
+   "cost_usd": 0.0008550999999999999
+  },
+  "cost_inr": 0.0761,
+  "duration_ms": 1600,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

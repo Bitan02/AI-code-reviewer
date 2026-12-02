@@ -171,3 +171,18 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   the author, decide which grader to trust. **Lesson:** read the judge's *reasons*, not
   just its verdicts, before trusting a number. Even v2 still gets the direction wrong once
   (bug-luigi-25, see docs/FAILURE_ANALYSIS.md).
+
+- **2026-12-02 — Finished the benchmark on the Gemini fallback reviewer.** The Groq free
+  tier's daily token cap kept stopping the run (multi 63/80, single 2/80 done after two
+  days of 30-minute retry rounds). Decision: run the remaining 94 reviews on
+  `gemini:gemini-3.5-flash-lite` (`run.py --model`), with the prompts and pipeline
+  unchanged. Final mix: multi = 63 Groq + 17 Gemini (the 17 are all clean cases);
+  single = 2 Groq + 78 Gemini. **What this costs the results:** (1) the multi vs single
+  table now compares architectures *and* models (mostly gpt-oss-120b vs mostly Flash-Lite),
+  so it is not the clean "same model" ablation planned in D12; (2) the judge is the same
+  model as the reviewer for the Gemini-reviewed bug cases, which brings back the
+  self-preference risk the different-family judge was chosen to avoid. Multi-stage
+  detection is unaffected (all 40 bug cases were reviewed by Groq). `evaluate.py` and
+  `publish_results.py` now print the reviewer-model mix next to the numbers. **To get a
+  clean ablation:** re-run `single` on Groq (`run.py --variant single --model
+  groq:openai/gpt-oss-120b` after moving the Gemini results aside), about two free-tier days.

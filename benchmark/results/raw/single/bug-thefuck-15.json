@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-thefuck-15",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "0daaae41399c",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "thefuck/rules/git_add.py",
+    "line": 15,
+    "severity": "medium",
+    "title": "IndexError when re.findall returns an empty list",
+    "explanation": "Accessing index [0] on the result of re.findall directly without checking if any matches were found will raise an IndexError if the regex does not find a match in command.stderr.",
+    "suggested_fix": "matches = re.findall(...); return formatme.format(matches[0], command.script) if matches else ''",
+    "confidence": 0.9,
+    "id": "u1-single-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "thefuck/rules/git_add.py",
+    "line": 15,
+    "severity": "medium",
+    "title": "IndexError when re.findall returns an empty list",
+    "explanation": "Accessing index [0] on the result of re.findall directly without checking if any matches were found will raise an IndexError if the regex does not find a match in command.stderr.",
+    "suggested_fix": "matches = re.findall(...); return formatme.format(matches[0], command.script) if matches else ''",
+    "confidence": 0.9,
+    "id": "u1-single-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1418,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1186,
+     "output_tokens": 168,
+     "cost_usd": 0.0007758
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1186,
+   "output_tokens": 168,
+   "cost_usd": 0.0007758
+  },
+  "cost_inr": 0.069,
+  "duration_ms": 1419,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

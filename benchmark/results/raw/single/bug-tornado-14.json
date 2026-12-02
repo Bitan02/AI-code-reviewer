@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-tornado-14",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "1ad012d474eb",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "tornado/ioloop.py",
+    "line": 252,
+    "severity": "high",
+    "title": "Inverted check for existing current IOLoop when make_current=True",
+    "explanation": "The condition was changed from checking if `IOLoop.current(instance=False) is not None` to `is None` when `make_current=True`. This means the RuntimeError for when an IOLoop already exists will now be raised when one does NOT exist, and it will fail to raise when one actually already exists, breaking the intended logic of `make_current=True`.",
+    "suggested_fix": "Change 'is None' back to 'is not None'.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "tornado/ioloop.py",
+    "line": 252,
+    "severity": "high",
+    "title": "Inverted check for existing current IOLoop when make_current=True",
+    "explanation": "The condition was changed from checking if `IOLoop.current(instance=False) is not None` to `is None` when `make_current=True`. This means the RuntimeError for when an IOLoop already exists will now be raised when one does NOT exist, and it will fail to raise when one actually already exists, breaking the intended logic of `make_current=True`.",
+    "suggested_fix": "Change 'is None' back to 'is not None'.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1588,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1167,
+     "output_tokens": 202,
+     "cost_usd": 0.0008550999999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1167,
+   "output_tokens": 202,
+   "cost_usd": 0.0008550999999999999
+  },
+  "cost_inr": 0.0761,
+  "duration_ms": 1589,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

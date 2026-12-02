@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-spacy-4",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "0509659c46c6",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 73,
+    "severity": "medium",
+    "title": "Head reference mishandling for underscore values in CoNLL-U parsing",
+    "explanation": "In CoNLL-U format, a head of '_' represents an unspecified/missing head, distinct from '0' (which represents the root). Previously, the code handled '_' by setting head to id_, but the change removes the check for '_', leaving only '!=' '0'. If '_' is encountered, it will attempt to convert it to an integer via int(head), raising a ValueError.",
+    "suggested_fix": "Restore the check for '_' so that unspecified heads are handled correctly: head = (int(head) - 1) if head not in ['0', '_'] else id_",
+    "confidence": 0.9,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "spacy/cli/converters/conllu2json.py",
+    "line": 73,
+    "severity": "medium",
+    "title": "Head reference mishandling for underscore values in CoNLL-U parsing",
+    "explanation": "In CoNLL-U format, a head of '_' represents an unspecified/missing head, distinct from '0' (which represents the root). Previously, the code handled '_' by setting head to id_, but the change removes the check for '_', leaving only '!=' '0'. If '_' is encountered, it will attempt to convert it to an integer via int(head), raising a ValueError.",
+    "suggested_fix": "Restore the check for '_' so that unspecified heads are handled correctly: head = (int(head) - 1) if head not in ['0', '_'] else id_",
+    "confidence": 0.9,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1741,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1194,
+     "output_tokens": 230,
+     "cost_usd": 0.0009332
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1194,
+   "output_tokens": 230,
+   "cost_usd": 0.0009332
+  },
+  "cost_inr": 0.0831,
+  "duration_ms": 1741,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

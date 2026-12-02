@@ -1,0 +1,138 @@
+{
+ "case_id": "bug-tqdm-8",
+ "variant": "single",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "result": {
+  "run_id": "e28ef852d0c7",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "served_models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "intent": null,
+  "findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 225,
+    "severity": "high",
+    "title": "Use of undefined variable l_bar in format call",
+    "explanation": "The code changes `l_bar_user.format(**bar_args)` to `l_bar.format(**bar_args)`, but `l_bar` has not been defined or assigned yet at this point in the execution. This will raise a NameError when `bar_format` contains `{bar}`.",
+    "suggested_fix": "Change back to using `l_bar_user` and `r_bar_user` or assign `l_bar = l_bar_user` beforehand.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "tqdm/_tqdm.py",
+    "line": 225,
+    "severity": "high",
+    "title": "Use of undefined variable l_bar in format call",
+    "explanation": "The code changes `l_bar_user.format(**bar_args)` to `l_bar.format(**bar_args)`, but `l_bar` has not been defined or assigned yet at this point in the execution. This will raise a NameError when `bar_format` contains `{bar}`.",
+    "suggested_fix": "Change back to using `l_bar_user` and `r_bar_user` or assign `l_bar = l_bar_user` beforehand.",
+    "confidence": 0.95,
+    "id": "u1-single-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 1,
+   "passes_ok": 1,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 1450,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 1210,
+     "output_tokens": 201,
+     "cost_usd": 0.0008655
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 1,
+   "input_tokens": 1210,
+   "output_tokens": 201,
+   "cost_usd": 0.0008655
+  },
+  "cost_inr": 0.077,
+  "duration_ms": 1450,
+  "llm_attempts": 1,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "single",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}
