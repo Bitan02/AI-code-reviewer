@@ -59,3 +59,10 @@ runs:
         THRESHOLD: ${{ inputs.threshold }}
         MAX_COMMENTS: ${{ inputs.max-comments }}
       run: reviewbot pr --threshold "$THRESHOLD" --max-comments "$MAX_COMMENTS" --out "$RUNNER_TEMP/reviewbot-result.json"
+    - name: Keep the full JSON result (findings, dropped findings, tokens, failures)
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: reviewbot-result
+        path: ${{ runner.temp }}/reviewbot-result.json
+        if-no-files-found: ignore
