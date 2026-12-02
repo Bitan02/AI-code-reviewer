@@ -1,0 +1,114 @@
+{
+ "case_id": "clean-ansible-64a66f566d",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "9dbd5c111310",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update adds a `version_added: \"2.10\"` annotation to the `global_status` return value in the MySQL info Ansible module. This documents that the `global_status` field is available starting from Ansible version 2.10. No functional code changes are introduced.",
+   "change_type": "docs",
+   "risky_areas": []
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1002,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 833,
+     "output_tokens": 137,
+     "cost_usd": 0.00020714999999999997
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59107,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5011,
+     "output_tokens": 218,
+     "cost_usd": 0.0008824499999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5844,
+   "output_tokens": 355,
+   "cost_usd": 0.0010895999999999998
+  },
+  "cost_inr": 0.097,
+  "duration_ms": 60109,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.39,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

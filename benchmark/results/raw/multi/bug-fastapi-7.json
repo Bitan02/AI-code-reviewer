@@ -1,0 +1,174 @@
+{
+ "case_id": "bug-fastapi-7",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "021b41048717",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update simplifies the `request_validation_exception_handler` by removing the use of `jsonable_encoder` and directly passing `exc.errors()` to the response content. This change aims to streamline the response generation while preserving the same HTTP 422 status code.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removal of `jsonable_encoder` when constructing the JSONResponse may affect how validation error details are serialized, especially for non\u2011primitive types."
+   ]
+  },
+  "findings": [
+   {
+    "file": "fastapi/exception_handlers.py",
+    "line": 22,
+    "severity": "high",
+    "title": "Potential serialization error when constructing JSONResponse",
+    "explanation": "The handler now passes `exc.errors()` directly to `JSONResponse` without using `jsonable_encoder`. If any error detail contains non\u2011JSON\u2011serializable types (e.g., datetime, custom objects), `JSONResponse` will raise a `TypeError` during response construction, which is not caught, causing the request to fail with an unhandled exception instead of returning a proper 422 response.",
+    "suggested_fix": "Wrap the content creation in a try/except or ensure serialization, e.g., `content = {\"detail\": jsonable_encoder(exc.errors())}` or `content = {\"detail\": fastapi.encoders.jsonable_encoder(exc.errors())}` and fallback to a safe representation on failure.",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "fastapi/exception_handlers.py",
+     "line": 22,
+     "severity": "medium",
+     "title": "Missing test for non\u2011primitive error detail serialization",
+     "explanation": "The handler now returns `exc.errors()` directly instead of passing it through `jsonable_encoder`. If the validation errors contain non\u2011primitive types (e.g., datetime, Decimal, custom objects), the JSONResponse may fail to serialize them or produce a different JSON structure. No test in this diff exercises such cases, so the changed serialization behavior is untested.",
+     "suggested_fix": "Add a test that triggers a validation error with a non\u2011primitive value in the error detail and asserts that the response can be serialized (or matches the expected JSON).",
+     "confidence": 0.9,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "fastapi/exception_handlers.py",
+    "line": 22,
+    "severity": "high",
+    "title": "Potential serialization error when constructing JSONResponse",
+    "explanation": "The handler now passes `exc.errors()` directly to `JSONResponse` without using `jsonable_encoder`. If any error detail contains non\u2011JSON\u2011serializable types (e.g., datetime, custom objects), `JSONResponse` will raise a `TypeError` during response construction, which is not caught, causing the request to fail with an unhandled exception instead of returning a proper 422 response.",
+    "suggested_fix": "Wrap the content creation in a try/except or ensure serialization, e.g., `content = {\"detail\": jsonable_encoder(exc.errors())}` or `content = {\"detail\": fastapi.encoders.jsonable_encoder(exc.errors())}` and fallback to a safe representation on failure.",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "fastapi/exception_handlers.py",
+    "line": 22,
+    "severity": "medium",
+    "title": "Missing test for non\u2011primitive error detail serialization",
+    "explanation": "The handler now returns `exc.errors()` directly instead of passing it through `jsonable_encoder`. If the validation errors contain non\u2011primitive types (e.g., datetime, Decimal, custom objects), the JSONResponse may fail to serialize them or produce a different JSON structure. No test in this diff exercises such cases, so the changed serialization behavior is untested.",
+    "suggested_fix": "Add a test that triggers a validation error with a non\u2011primitive value in the error detail and asserts that the response can be serialized (or matches the expected JSON).",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1279,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 716,
+     "output_tokens": 178,
+     "cost_usd": 0.00021419999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 2338,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4659,
+     "output_tokens": 699,
+     "cost_usd": 0.00111825
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5375,
+   "output_tokens": 877,
+   "cost_usd": 0.00133245
+  },
+  "cost_inr": 0.1186,
+  "duration_ms": 3618,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 0.0,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

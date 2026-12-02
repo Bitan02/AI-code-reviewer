@@ -1,0 +1,175 @@
+{
+ "case_id": "clean-scrapy-9d17d59471",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "17f493452c71",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates `scrapy/responsetypes.py` to import `to_bytes` and `to_native_str` from `scrapy.utils.python` and uses `to_native_str` when extracting the filename from a `Content-Disposition` header. This change improves compatibility with byte strings, fixing potential errors when the header is provided as bytes.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Added new imports (to_bytes, to_native_str) which may affect other parts of the module if name conflicts exist.",
+    "Modified parsing of `content_disposition` to use `to_native_str`; ensure this conversion works for all expected input types (bytes, str)."
+   ]
+  },
+  "findings": [
+   {
+    "file": "scrapy/responsetypes.py",
+    "line": 62,
+    "severity": "medium",
+    "title": "Uncaught exception when content_disposition is None or non\u2011string",
+    "explanation": "The method `from_content_disposition` now calls `to_native_str(content_disposition)` before any validation. If `content_disposition` is `None` or an unexpected type, `to_native_str` will raise a `TypeError` (or similar) which is not caught by the existing `except IndexError` block. This can cause the whole response\u2011type resolution to fail for responses that lack a `Content\u2011Disposition` header.",
+    "suggested_fix": "Add a guard before conversion, e.g.:\\n```python\\nif not content_disposition:\\n    return Response\\nfilename_part = to_native_str(content_disposition)\\n```\\nOr broaden the exception handling to catch `TypeError` and fallback to the default response class.",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "scrapy/responsetypes.py",
+     "line": 62,
+     "severity": "medium",
+     "title": "Missing test for handling None content_disposition",
+     "explanation": "The method `from_content_disposition` now calls `to_native_str(content_disposition)` without checking for `None`. If `content_disposition` is `None`, `to_native_str` will raise a TypeError, causing the method to fail instead of returning the default `Response`. No test in this diff exercises the `None` case, so this new behavior is untested.",
+     "suggested_fix": "Add a guard before calling `to_native_str`, e.g., `if not content_disposition: return Response`, or handle the exception and fallback to the default response.",
+     "confidence": 0.9,
+     "id": "u1-test_coverage-0",
+     "category": "test_coverage",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "scrapy/responsetypes.py",
+    "line": 62,
+    "severity": "medium",
+    "title": "Uncaught exception when content_disposition is None or non\u2011string",
+    "explanation": "The method `from_content_disposition` now calls `to_native_str(content_disposition)` before any validation. If `content_disposition` is `None` or an unexpected type, `to_native_str` will raise a `TypeError` (or similar) which is not caught by the existing `except IndexError` block. This can cause the whole response\u2011type resolution to fail for responses that lack a `Content\u2011Disposition` header.",
+    "suggested_fix": "Add a guard before conversion, e.g.:\\n```python\\nif not content_disposition:\\n    return Response\\nfilename_part = to_native_str(content_disposition)\\n```\\nOr broaden the exception handling to catch `TypeError` and fallback to the default response class.",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "scrapy/responsetypes.py",
+    "line": 62,
+    "severity": "medium",
+    "title": "Missing test for handling None content_disposition",
+    "explanation": "The method `from_content_disposition` now calls `to_native_str(content_disposition)` without checking for `None`. If `content_disposition` is `None`, `to_native_str` will raise a TypeError, causing the method to fail instead of returning the default `Response`. No test in this diff exercises the `None` case, so this new behavior is untested.",
+    "suggested_fix": "Add a guard before calling `to_native_str`, e.g., `if not content_disposition: return Response`, or handle the exception and fallback to the default response.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1090,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 874,
+     "output_tokens": 250,
+     "cost_usd": 0.0002811
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59730,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5459,
+     "output_tokens": 926,
+     "cost_usd": 0.00137445
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6333,
+   "output_tokens": 1176,
+   "cost_usd": 0.00165555
+  },
+  "cost_inr": 0.1473,
+  "duration_ms": 60821,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.95,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

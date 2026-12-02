@@ -1,0 +1,171 @@
+{
+ "case_id": "clean-matplotlib-2798b4e658",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "8ee09d65d8b4",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch changes the Tk backend to load a higher-resolution 128px Matplotlib icon (matplotlib_128.ppm) instead of the previous icon file. This improves the appearance of the window icon on supported platforms. No other functionality is altered.",
+   "change_type": "feature",
+   "risky_areas": [
+    "Updated the icon file path to a different image (matplotlib_128.ppm)",
+    "Potential issues if the new image file is missing or incompatible with Tk versions"
+   ]
+  },
+  "findings": [
+   {
+    "file": "lib/matplotlib/backends/_backend_tk.py",
+    "line": 883,
+    "severity": "low",
+    "title": "Missing test for fallback when new icon file is absent",
+    "explanation": "The change introduces a new icon file path ('images/matplotlib_128.ppm'). If this file is missing or unreadable, tk.PhotoImage will raise an exception which is caught and logged. No test in this diff verifies that the fallback (logging and continuing without the icon) works for the new path.",
+    "suggested_fix": "Add a test that simulates the absence of 'matplotlib_128.ppm' (e.g., by mocking cbook._get_data_path to return a non\u2011existent file) and asserts that the backend still creates the window without raising and logs the appropriate message.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/backends/_backend_tk.py",
+    "line": 885,
+    "severity": "high",
+    "title": "Uncaught exception when loading icon image file",
+    "explanation": "The code creates a tk.PhotoImage from the new icon file (matplotlib_128.ppm) without a surrounding try/except. If the file is missing, unreadable, or incompatible, PhotoImage will raise an exception that propagates out of the backend initialization, potentially crashing the application. The previous code only caught exceptions from window.iconphoto, not from loading the image.",
+    "suggested_fix": "Wrap the PhotoImage creation in a try/except similar to the existing block, and fall back to the default icon on failure. For example:\n```python\ntry:\n    icon_img = tk.PhotoImage(file=icon_fname, master=window)\n    window.iconphoto(False, icon_img)\nexcept Exception as exc:\n    _log.info('Could not load matplotlib icon: %s', exc)\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "lib/matplotlib/backends/_backend_tk.py",
+    "line": 885,
+    "severity": "high",
+    "title": "Uncaught exception when loading icon image file",
+    "explanation": "The code creates a tk.PhotoImage from the new icon file (matplotlib_128.ppm) without a surrounding try/except. If the file is missing, unreadable, or incompatible, PhotoImage will raise an exception that propagates out of the backend initialization, potentially crashing the application. The previous code only caught exceptions from window.iconphoto, not from loading the image.",
+    "suggested_fix": "Wrap the PhotoImage creation in a try/except similar to the existing block, and fall back to the default icon on failure. For example:\n```python\ntry:\n    icon_img = tk.PhotoImage(file=icon_fname, master=window)\n    window.iconphoto(False, icon_img)\nexcept Exception as exc:\n    _log.info('Could not load matplotlib icon: %s', exc)\n```",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/backends/_backend_tk.py",
+    "line": 883,
+    "severity": "low",
+    "title": "Missing test for fallback when new icon file is absent",
+    "explanation": "The change introduces a new icon file path ('images/matplotlib_128.ppm'). If this file is missing or unreadable, tk.PhotoImage will raise an exception which is caught and logged. No test in this diff verifies that the fallback (logging and continuing without the icon) works for the new path.",
+    "suggested_fix": "Add a test that simulates the absence of 'matplotlib_128.ppm' (e.g., by mocking cbook._get_data_path to return a non\u2011existent file) and asserts that the backend still creates the window without raising and logs the appropriate message.",
+    "confidence": 0.85,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 868,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 923,
+     "output_tokens": 171,
+     "cost_usd": 0.00024104999999999998
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 60292,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5447,
+     "output_tokens": 824,
+     "cost_usd": 0.0013114499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6370,
+   "output_tokens": 995,
+   "cost_usd": 0.0015524999999999998
+  },
+  "cost_inr": 0.1382,
+  "duration_ms": 61161,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.17,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

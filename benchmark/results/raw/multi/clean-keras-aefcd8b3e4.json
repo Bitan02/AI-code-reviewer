@@ -1,0 +1,145 @@
+{
+ "case_id": "clean-keras-aefcd8b3e4",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "cb556adbc1b5",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update modifies the ctc_decode function to raise a NotImplementedError instead of raising a string when an unsupported code path is hit. This change aligns the error handling with Python best practices, making the exception type more appropriate and catchable.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Replaced a string raise with NotImplementedError, which may affect exception handling logic",
+    "Ensuring the new exception type is correctly imported/available in the module"
+   ]
+  },
+  "findings": [
+   {
+    "file": "keras/backend/numpy_backend.py",
+    "line": 728,
+    "severity": "medium",
+    "title": "Missing test for NotImplementedError raise in ctc_decode",
+    "explanation": "The else branch of ctc_decode now raises NotImplementedError, but the diff does not include any test exercising this path. Without a test, regressions (e.g., changing the exception type again) could go unnoticed.",
+    "suggested_fix": "Add a test that calls ctc_decode with parameters that trigger the else branch (e.g., greedy=False) and asserts that NotImplementedError is raised.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "keras/backend/numpy_backend.py",
+    "line": 728,
+    "severity": "medium",
+    "title": "Missing test for NotImplementedError raise in ctc_decode",
+    "explanation": "The else branch of ctc_decode now raises NotImplementedError, but the diff does not include any test exercising this path. Without a test, regressions (e.g., changing the exception type again) could go unnoticed.",
+    "suggested_fix": "Add a test that calls ctc_decode with parameters that trigger the else branch (e.g., greedy=False) and asserts that NotImplementedError is raised.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 914,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 840,
+     "output_tokens": 174,
+     "cost_usd": 0.0002304
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59127,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5147,
+     "output_tokens": 391,
+     "cost_usd": 0.00100665
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5987,
+   "output_tokens": 565,
+   "cost_usd": 0.00123705
+  },
+  "cost_inr": 0.1101,
+  "duration_ms": 60042,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.4,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "case_id": "clean-cookiecutter-1d40faccdb",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "f1c95d7334e0",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change replaces a shallow copy of DEFAULT_CONFIG with a deep copy when merging user configuration. This ensures that nested mutable defaults are not unintentionally modified by later operations, fixing a bug where configuration changes could affect the global defaults.",
+   "change_type": "bugfix",
+   "risky_areas": [
+    "Using deepcopy on DEFAULT_CONFIG may raise errors if it contains non\u2011copyable objects",
+    "Potential performance impact due to deep copying large configuration structures"
+   ]
+  },
+  "findings": [
+   {
+    "file": "cookiecutter/config.py",
+    "line": 72,
+    "severity": "medium",
+    "title": "Missing test for deep copy isolation of nested defaults",
+    "explanation": "The change switches from a shallow copy to a deep copy of DEFAULT_CONFIG when merging user configuration. No test in this diff verifies that modifications to nested structures in the returned config do not affect the global DEFAULT_CONFIG, which is the core purpose of the change.",
+    "suggested_fix": "Add a test that mutates a nested value in the config returned by get_config and asserts that DEFAULT_CONFIG remains unchanged.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "cookiecutter/config.py",
+     "line": 72,
+     "severity": "medium",
+     "title": "Uncaught exception from deepcopy of DEFAULT_CONFIG",
+     "explanation": "The new code calls `copy.deepcopy(DEFAULT_CONFIG)` which can raise exceptions (e.g., `TypeError` for uncopyable objects). The call is not wrapped in a try/except, so any deepcopy failure will propagate and cause the whole configuration loading to crash, hiding the original parsing error handling.",
+     "suggested_fix": "Wrap the deepcopy call in a try/except block and raise a clear `InvalidConfiguration` (or similar) error, e:\n```python\ntry:\n    base_config = copy.deepcopy(DEFAULT_CONFIG)\nexcept Exception as e:\n    raise InvalidConfiguration(f\"Failed to copy default configuration: {e}\")\nconfig_dict = merge_config(base_config, yaml_dict)\n```",
+     "confidence": 0.85,
+     "id": "u1-error_handling-0",
+     "category": "error_handling",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "cookiecutter/config.py",
+    "line": 72,
+    "severity": "medium",
+    "title": "Uncaught exception from deepcopy of DEFAULT_CONFIG",
+    "explanation": "The new code calls `copy.deepcopy(DEFAULT_CONFIG)` which can raise exceptions (e.g., `TypeError` for uncopyable objects). The call is not wrapped in a try/except, so any deepcopy failure will propagate and cause the whole configuration loading to crash, hiding the original parsing error handling.",
+    "suggested_fix": "Wrap the deepcopy call in a try/except block and raise a clear `InvalidConfiguration` (or similar) error, e:\n```python\ntry:\n    base_config = copy.deepcopy(DEFAULT_CONFIG)\nexcept Exception as e:\n    raise InvalidConfiguration(f\"Failed to copy default configuration: {e}\")\nconfig_dict = merge_config(base_config, yaml_dict)\n```",
+    "confidence": 0.85,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "cookiecutter/config.py",
+    "line": 72,
+    "severity": "medium",
+    "title": "Missing test for deep copy isolation of nested defaults",
+    "explanation": "The change switches from a shallow copy to a deep copy of DEFAULT_CONFIG when merging user configuration. No test in this diff verifies that modifications to nested structures in the returned config do not affect the global DEFAULT_CONFIG, which is the core purpose of the change.",
+    "suggested_fix": "Add a test that mutates a nested value in the config returned by get_config and asserts that DEFAULT_CONFIG remains unchanged.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 896,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 810,
+     "output_tokens": 188,
+     "cost_usd": 0.0002343
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59202,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5011,
+     "output_tokens": 705,
+     "cost_usd": 0.00117465
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5821,
+   "output_tokens": 893,
+   "cost_usd": 0.00140895
+  },
+  "cost_inr": 0.1254,
+  "duration_ms": 60098,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.4,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

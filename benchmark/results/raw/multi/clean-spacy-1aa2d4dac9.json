@@ -1,0 +1,175 @@
+{
+ "case_id": "clean-spacy-1aa2d4dac9",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "8040584e193d",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the render function to wrap the generated HTML in a <span class=\"tex2jax_ignore\"> when displaying in Jupyter notebooks. This is intended to prevent MathJax from processing the output, addressing issue #4840.",
+   "change_type": "feature",
+   "risky_areas": [
+    "Modification of HTML output in render function may affect downstream rendering or styling",
+    "Added span wrapper could interact with existing MathJax configurations or other HTML processing"
+   ]
+  },
+  "findings": [
+   {
+    "file": "spacy/displacy/__init__.py",
+    "line": 61,
+    "severity": "low",
+    "title": "Missing test for MathJax-ignore span wrapper in Jupyter render",
+    "explanation": "The render function now returns HTML wrapped in a <span class=\"tex2jax_ignore\"> when executed in a Jupyter environment. No test in this diff verifies that the wrapper is added, so this new behavior is untested.",
+    "suggested_fix": "Add a test that calls render with jupyter=True (or in a simulated Jupyter environment) and asserts that the returned HTML contains the <span class=\"tex2jax_ignore\"> wrapper.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "spacy/displacy/__init__.py",
+     "line": 61,
+     "severity": "high",
+     "title": "Potential XSS via unescaped HTML injection in Jupyter display",
+     "explanation": "The code constructs an HTML string using Python's ``format`` with the variable ``html`` inserted directly into a ``<span class=\"tex2jax_ignore\">{}</span>`` wrapper. If ``html`` contains malicious markup (e.g., a closing ``</span>`` followed by a ``<script>`` tag), it will be rendered unchanged in the Jupyter notebook, leading to cross\u2011site scripting (XSS). The previous implementation passed ``html`` directly to ``IPython.display.HTML`` which expects already\u2011escaped safe content; wrapping it without escaping re\u2011introduces injection risk.",
+     "suggested_fix": "Escape ``html`` before embedding it, e.g.: ``import html as h; safe_html = h.escape(html); return display(HTML(f'<span class=\"tex2jax_ignore\">{safe_html}</span>'))`` or use IPython's built\u2011in escaping utilities.",
+     "confidence": 0.8,
+     "id": "u1-security-0",
+     "category": "security",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "spacy/displacy/__init__.py",
+    "line": 61,
+    "severity": "high",
+    "title": "Potential XSS via unescaped HTML injection in Jupyter display",
+    "explanation": "The code constructs an HTML string using Python's ``format`` with the variable ``html`` inserted directly into a ``<span class=\"tex2jax_ignore\">{}</span>`` wrapper. If ``html`` contains malicious markup (e.g., a closing ``</span>`` followed by a ``<script>`` tag), it will be rendered unchanged in the Jupyter notebook, leading to cross\u2011site scripting (XSS). The previous implementation passed ``html`` directly to ``IPython.display.HTML`` which expects already\u2011escaped safe content; wrapping it without escaping re\u2011introduces injection risk.",
+    "suggested_fix": "Escape ``html`` before embedding it, e.g.: ``import html as h; safe_html = h.escape(html); return display(HTML(f'<span class=\"tex2jax_ignore\">{safe_html}</span>'))`` or use IPython's built\u2011in escaping utilities.",
+    "confidence": 0.8,
+    "id": "u1-security-0",
+    "category": "security",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "spacy/displacy/__init__.py",
+    "line": 61,
+    "severity": "low",
+    "title": "Missing test for MathJax-ignore span wrapper in Jupyter render",
+    "explanation": "The render function now returns HTML wrapped in a <span class=\"tex2jax_ignore\"> when executed in a Jupyter environment. No test in this diff verifies that the wrapper is added, so this new behavior is untested.",
+    "suggested_fix": "Add a test that calls render with jupyter=True (or in a simulated Jupyter environment) and asserts that the returned HTML contains the <span class=\"tex2jax_ignore\"> wrapper.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1035,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 844,
+     "output_tokens": 173,
+     "cost_usd": 0.0002304
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59152,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5163,
+     "output_tokens": 852,
+     "cost_usd": 0.00128565
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6007,
+   "output_tokens": 1025,
+   "cost_usd": 0.00151605
+  },
+  "cost_inr": 0.1349,
+  "duration_ms": 60188,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 56.34,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

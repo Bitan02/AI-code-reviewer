@@ -1,0 +1,175 @@
+{
+ "case_id": "clean-youtube-dl-6fd138bed8",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "94b02fd44b2a",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update cleans up the SportBox extractor by removing unused imports (compat_urlparse and unified_strdate) and consolidating the js_to_json import. This reduces unnecessary dependencies and streamlines the module. No functional behavior is changed, but the removal of imports should be verified to ensure no missing references.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Removed imports may be referenced elsewhere in the file",
+    "Potential impact on functionality if unified_strdate was needed"
+   ]
+  },
+  "findings": [
+   {
+    "file": "youtube_dl/extractor/sportbox.py",
+    "line": 7,
+    "severity": "medium",
+    "title": "Removed import `unified_strdate` but still used later",
+    "explanation": "The diff removes the import of `unified_strdate` from `..utils`, but the rest of the file (not shown) still calls `unified_strdate` to parse dates. This will raise a `NameError` at runtime, breaking the extractor.",
+    "suggested_fix": "Re\u2011add the import: `from ..utils import js_to_json, unified_strdate` (or import `unified_strdate` separately) if the function is still needed.",
+    "confidence": 0.92,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "youtube_dl/extractor/sportbox.py",
+     "line": 7,
+     "severity": "low",
+     "title": "Removed import `compat_urlparse` but may be referenced",
+     "explanation": "The import of `compat_urlparse` was removed. If any code later in this module uses `compat_urlparse` (e.g., to parse URLs), it will result in a `NameError`. Verify whether the module still references it.",
+     "suggested_fix": "If `compat_urlparse` is still needed, add back the import: `from ..compat import compat_urlparse`.",
+     "confidence": 0.78,
+     "id": "u1-correctness-1",
+     "category": "correctness",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "youtube_dl/extractor/sportbox.py",
+    "line": 7,
+    "severity": "medium",
+    "title": "Removed import `unified_strdate` but still used later",
+    "explanation": "The diff removes the import of `unified_strdate` from `..utils`, but the rest of the file (not shown) still calls `unified_strdate` to parse dates. This will raise a `NameError` at runtime, breaking the extractor.",
+    "suggested_fix": "Re\u2011add the import: `from ..utils import js_to_json, unified_strdate` (or import `unified_strdate` separately) if the function is still needed.",
+    "confidence": 0.92,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "youtube_dl/extractor/sportbox.py",
+    "line": 7,
+    "severity": "low",
+    "title": "Removed import `compat_urlparse` but may be referenced",
+    "explanation": "The import of `compat_urlparse` was removed. If any code later in this module uses `compat_urlparse` (e.g., to parse URLs), it will result in a `NameError`. Verify whether the module still references it.",
+    "suggested_fix": "If `compat_urlparse` is still needed, add back the import: `from ..compat import compat_urlparse`.",
+    "confidence": 0.78,
+    "id": "u1-correctness-1",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 846,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 813,
+     "output_tokens": 175,
+     "cost_usd": 0.00022695
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59833,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5051,
+     "output_tokens": 563,
+     "cost_usd": 0.0010954499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5864,
+   "output_tokens": 738,
+   "cost_usd": 0.0013223999999999998
+  },
+  "cost_inr": 0.1177,
+  "duration_ms": 60680,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.95,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

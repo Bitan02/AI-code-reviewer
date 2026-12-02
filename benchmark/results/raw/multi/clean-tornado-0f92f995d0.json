@@ -1,0 +1,117 @@
+{
+ "case_id": "clean-tornado-0f92f995d0",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "34c62f97ffdd",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The patch updates the log message in tornado/concurrent.py from 'exception calling callback %r for %r' to 'Exception in callback %r for %r' when a callback raises an exception. This change aims to improve the clarity of logged errors without altering functionality.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "The modified log message changes the text passed to app_log.exception; ensure the new wording does not affect log parsing or monitoring tools.",
+    "Exception handling block remains the same, but verify that the change does not unintentionally mask original exception details."
+   ]
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 924,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 801,
+     "output_tokens": 196,
+     "cost_usd": 0.00023775
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59593,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5099,
+     "output_tokens": 267,
+     "cost_usd": 0.0009250499999999999
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5900,
+   "output_tokens": 463,
+   "cost_usd": 0.0011627999999999999
+  },
+  "cost_inr": 0.1035,
+  "duration_ms": 60517,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 59.11,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "case_id": "clean-luigi-a70eedafb8",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "df9a1f15b72e",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the call to warnings.warn in the rename method to include stacklevel=2, improving the warning's source location reporting. This adjustment does not alter functionality but enhances debugging clarity for developers.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Use of warnings.warn with stacklevel argument may affect behavior on older Python versions",
+    "Ensuring the warning message still appears as intended in all call contexts"
+   ]
+  },
+  "findings": [
+   {
+    "file": "luigi/contrib/hdfs/hadoopcli_clients.py",
+    "line": 96,
+    "severity": "low",
+    "title": "Missing test for warnings.warn stacklevel argument",
+    "explanation": "The change adds a stacklevel=2 argument to warnings.warn. No test in this diff verifies that the warning is emitted with the correct stack level, which affects where the warning appears in tracebacks. This new behaviour is not exercised.",
+    "suggested_fix": "Add a test that captures the warning and asserts that its stacklevel causes the warning to be reported from the caller of rename, not from within the rename method.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "luigi/contrib/hdfs/hadoopcli_clients.py",
+    "line": 96,
+    "severity": "low",
+    "title": "Missing test for warnings.warn stacklevel argument",
+    "explanation": "The change adds a stacklevel=2 argument to warnings.warn. No test in this diff verifies that the warning is emitted with the correct stack level, which affects where the warning appears in tracebacks. This new behaviour is not exercised.",
+    "suggested_fix": "Add a test that captures the warning and asserts that its stacklevel causes the warning to be reported from the caller of rename, not from within the rename method.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 702,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 842,
+     "output_tokens": 164,
+     "cost_usd": 0.0002247
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59087,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5103,
+     "output_tokens": 374,
+     "cost_usd": 0.0009898499999999998
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5945,
+   "output_tokens": 538,
+   "cost_usd": 0.0012145499999999998
+  },
+  "cost_inr": 0.1081,
+  "duration_ms": 59790,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.2,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

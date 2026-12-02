@@ -1,0 +1,117 @@
+{
+ "case_id": "clean-tqdm-03fb33eff6",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "07006e776cca",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update changes the package metadata in setup.py to declare both MPLv2.0 and MIT licenses instead of only MIT. It also adds a corresponding OSI-approved classifier for the MPL 2.0 license. This reflects a broader licensing statement for the project.",
+   "change_type": "config",
+   "risky_areas": [
+    "Modification of the license field to list multiple licenses (MPLv2.0, MIT)",
+    "Addition of a new Trove classifier for MPL 2.0"
+   ]
+  },
+  "findings": [],
+  "dropped": [],
+  "raw_findings": [],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 959,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 943,
+     "output_tokens": 184,
+     "cost_usd": 0.00025184999999999997
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59299,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5587,
+     "output_tokens": 237,
+     "cost_usd": 0.0009802500000000002
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6530,
+   "output_tokens": 421,
+   "cost_usd": 0.0012321
+  },
+  "cost_inr": 0.1097,
+  "duration_ms": 60259,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.57,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

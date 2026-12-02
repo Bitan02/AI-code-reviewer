@@ -1,0 +1,170 @@
+{
+ "case_id": "clean-matplotlib-a45ae10e11",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "cc7940bce7fe",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change adds an import of matplotlib.cbook and calls cbook.warn_deprecated to emit a deprecation warning for the 'matplotlib.compat' module, indicating it will be removed in version 3.3. This introduces a runtime warning to alert users of the upcoming removal.",
+   "change_type": "refactor",
+   "risky_areas": [
+    "Importing matplotlib.cbook and emitting a deprecation warning at module import time may affect downstream code that imports this module."
+   ]
+  },
+  "findings": [
+   {
+    "file": "lib/matplotlib/compat/__init__.py",
+    "line": 1,
+    "severity": "medium",
+    "title": "ImportError not handled when importing cbook",
+    "explanation": "The new code imports `matplotlib.cbook` and immediately calls `cbook.warn_deprecated`. If the `cbook` module cannot be imported (e.g., due to a missing or broken installation), an ImportError will be raised and propagate out of the `matplotlib.compat` package import, breaking any code that tries to import this module. No error handling is provided, so the failure is not gracefully managed.",
+    "suggested_fix": "Wrap the import and warning call in a try/except block that catches ImportError (and possibly other exceptions from `warn_deprecated`) and either skips the warning or logs it without aborting the import.\n```python\ntry:\n    from matplotlib import cbook\n    cbook.warn_deprecated(\"3.3\", name=__name__, obj_type=\"module\")\nexcept Exception:  # ImportError or warning failures\n    # Optional: log the issue for debugging, but do not raise\n    pass\n```",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/compat/__init__.py",
+    "line": 4,
+    "severity": "low",
+    "title": "Deprecation warning emission not covered by tests",
+    "explanation": "The added call to cbook.warn_deprecated emits a runtime deprecation warning when the module is imported. No tests in this diff verify that the warning is emitted or that it contains the correct message/version, leaving this new behavior untested.",
+    "suggested_fix": "Add a test that imports lib.matplotlib.compat and asserts that a DeprecationWarning (or the specific warning type used by warn_deprecated) is raised with the expected message indicating removal in version 3.3.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "lib/matplotlib/compat/__init__.py",
+    "line": 1,
+    "severity": "medium",
+    "title": "ImportError not handled when importing cbook",
+    "explanation": "The new code imports `matplotlib.cbook` and immediately calls `cbook.warn_deprecated`. If the `cbook` module cannot be imported (e.g., due to a missing or broken installation), an ImportError will be raised and propagate out of the `matplotlib.compat` package import, breaking any code that tries to import this module. No error handling is provided, so the failure is not gracefully managed.",
+    "suggested_fix": "Wrap the import and warning call in a try/except block that catches ImportError (and possibly other exceptions from `warn_deprecated`) and either skips the warning or logs it without aborting the import.\n```python\ntry:\n    from matplotlib import cbook\n    cbook.warn_deprecated(\"3.3\", name=__name__, obj_type=\"module\")\nexcept Exception:  # ImportError or warning failures\n    # Optional: log the issue for debugging, but do not raise\n    pass\n```",
+    "confidence": 0.92,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "lib/matplotlib/compat/__init__.py",
+    "line": 4,
+    "severity": "low",
+    "title": "Deprecation warning emission not covered by tests",
+    "explanation": "The added call to cbook.warn_deprecated emits a runtime deprecation warning when the module is imported. No tests in this diff verify that the warning is emitted or that it contains the correct message/version, leaving this new behavior untested.",
+    "suggested_fix": "Add a test that imports lib.matplotlib.compat and asserts that a DeprecationWarning (or the specific warning type used by warn_deprecated) is raised with the expected message indicating removal in version 3.3.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 950,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 622,
+     "output_tokens": 179,
+     "cost_usd": 0.0002007
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59753,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4267,
+     "output_tokens": 741,
+     "cost_usd": 0.00108465
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 4889,
+   "output_tokens": 920,
+   "cost_usd": 0.00128535
+  },
+  "cost_inr": 0.1144,
+  "duration_ms": 60704,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 57.9,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

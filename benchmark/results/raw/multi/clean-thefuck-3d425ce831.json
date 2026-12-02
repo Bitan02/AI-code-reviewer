@@ -1,0 +1,144 @@
+{
+ "case_id": "clean-thefuck-3d425ce831",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "7189877c67fc",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the default environment settings in the configuration to include LC_ALL='C' alongside LANG and GIT_TRACE. This ensures a consistent locale (C) for commands executed by the tool, likely to improve reliability in varied environments.",
+   "change_type": "config",
+   "risky_areas": [
+    "Modification of default environment variables may affect subprocess behavior and locale handling."
+   ]
+  },
+  "findings": [
+   {
+    "file": "thefuck/conf.py",
+    "line": 34,
+    "severity": "low",
+    "title": "Missing test for new default LC_ALL environment variable",
+    "explanation": "The default settings now include 'LC_ALL': 'C' in the 'env' dictionary, but the diff does not add or modify any tests to verify that this new environment variable is present in the configuration. Without a test, regressions could go unnoticed.",
+    "suggested_fix": "Add a test that loads DEFAULT_SETTINGS and asserts that DEFAULT_SETTINGS['env']['LC_ALL'] == 'C'.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "thefuck/conf.py",
+    "line": 34,
+    "severity": "low",
+    "title": "Missing test for new default LC_ALL environment variable",
+    "explanation": "The default settings now include 'LC_ALL': 'C' in the 'env' dictionary, but the diff does not add or modify any tests to verify that this new environment variable is present in the configuration. Without a test, regressions could go unnoticed.",
+    "suggested_fix": "Add a test that loads DEFAULT_SETTINGS and asserts that DEFAULT_SETTINGS['env']['LC_ALL'] == 'C'.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 877,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 816,
+     "output_tokens": 139,
+     "cost_usd": 0.0002058
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59059,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 4991,
+     "output_tokens": 403,
+     "cost_usd": 0.0009904500000000001
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 5807,
+   "output_tokens": 542,
+   "cost_usd": 0.00119625
+  },
+  "cost_inr": 0.1065,
+  "duration_ms": 59937,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.35,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,197 @@
+{
+ "case_id": "clean-luigi-2093b42751",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "b6da0e6aedc3",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "Adds a new configuration option `retry-external-tasks` to control whether incomplete external tasks are retried while Luigi is running. The worker now reads this flag from the `worker` config class instead of directly querying the configuration, enabling easier testing and default management.",
+   "change_type": "feature",
+   "risky_areas": [
+    "Introduces new BoolParameter `retry_external_tasks` and accesses it via `worker().retry_external_tasks`; ensure the worker instance is correctly initialized and thread\u2011safe.",
+    "Replaces direct config lookup with the parameter; verify that default value handling and backward compatibility are correct."
+   ]
+  },
+  "findings": [
+   {
+    "file": "luigi/worker.py",
+    "line": 236,
+    "severity": "medium",
+    "title": "Missing test for default value of new retry_external_tasks parameter",
+    "explanation": "A new BoolParameter `retry_external_tasks` is introduced with default=False. No test in this diff verifies that the default behavior (when the config option is absent) results in `runnable` being False for incomplete external tasks. Without such a test, a regression could silently change the default.",
+    "suggested_fix": "Add a test that creates a Worker without setting `retry-external-tasks` in the config and asserts that `runnable` is False for a task with `run == NotImplemented`.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/worker.py",
+    "line": 241,
+    "severity": "medium",
+    "title": "Missing test for config override of retry_external_tasks",
+    "explanation": "The code now reads the flag via `worker().retry_external_tasks`. There is no test confirming that setting the `retry-external-tasks` config option to true makes `runnable` True for incomplete external tasks. This untested path could hide bugs in config parsing or parameter wiring.",
+    "suggested_fix": "Add a test that sets `core.retry-external-tasks = true` in the Luigi configuration, runs a Worker, and verifies that `runnable` becomes True for a task with `run == NotImplemented`.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-1",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/worker.py",
+    "line": 461,
+    "severity": "high",
+    "title": "Config value may not reflect actual configuration",
+    "explanation": "The code now reads the flag via `worker().retry_external_tasks`. Creating a new `worker` instance may not load the current configuration (e.g., values from luigi.cfg or command\u2011line overrides), so the flag could always be the default `False` even when the user set `retry-external-tasks=True`. This changes the intended behaviour and can cause external tasks never to be retried.",
+    "suggested_fix": "Use the existing configuration mechanism, e.g., `configuration.get_config().getboolean('core', 'retry-external-tasks', False)` or access the already\u2011initialized worker config instance instead of instantiating a new one.",
+    "confidence": 0.9,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "luigi/worker.py",
+    "line": 236,
+    "severity": "medium",
+    "title": "Missing test for default value of new retry_external_tasks parameter",
+    "explanation": "A new BoolParameter `retry_external_tasks` is introduced with default=False. No test in this diff verifies that the default behavior (when the config option is absent) results in `runnable` being False for incomplete external tasks. Without such a test, a regression could silently change the default.",
+    "suggested_fix": "Add a test that creates a Worker without setting `retry-external-tasks` in the config and asserts that `runnable` is False for a task with `run == NotImplemented`.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/worker.py",
+    "line": 241,
+    "severity": "medium",
+    "title": "Missing test for config override of retry_external_tasks",
+    "explanation": "The code now reads the flag via `worker().retry_external_tasks`. There is no test confirming that setting the `retry-external-tasks` config option to true makes `runnable` True for incomplete external tasks. This untested path could hide bugs in config parsing or parameter wiring.",
+    "suggested_fix": "Add a test that sets `core.retry-external-tasks = true` in the Luigi configuration, runs a Worker, and verifies that `runnable` becomes True for a task with `run == NotImplemented`.",
+    "confidence": 0.9,
+    "id": "u1-test_coverage-1",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "luigi/worker.py",
+    "line": 461,
+    "severity": "high",
+    "title": "Config value may not reflect actual configuration",
+    "explanation": "The code now reads the flag via `worker().retry_external_tasks`. Creating a new `worker` instance may not load the current configuration (e.g., values from luigi.cfg or command\u2011line overrides), so the flag could always be the default `False` even when the user set `retry-external-tasks=True`. This changes the intended behaviour and can cause external tasks never to be retried.",
+    "suggested_fix": "Use the existing configuration mechanism, e.g., `configuration.get_config().getboolean('core', 'retry-external-tasks', False)` or access the already\u2011initialized worker config instance instead of instantiating a new one.",
+    "confidence": 0.9,
+    "id": "u1-correctness-0",
+    "category": "correctness",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 1536,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 980,
+     "output_tokens": 199,
+     "cost_usd": 0.00026639999999999997
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 115037,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5811,
+     "output_tokens": 1028,
+     "cost_usd": 0.00148845
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6791,
+   "output_tokens": 1227,
+   "cost_usd": 0.00175485
+  },
+  "cost_inr": 0.1562,
+  "duration_ms": 116574,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 113.32,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,203 @@
+{
+ "case_id": "clean-PySnooper-8fcedfacbe",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "a29e2a0a5784",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The change updates the package's setup.py to include additional Python version classifiers for 2.7, 3.4, and 3.5. This expands the declared supported Python versions, improving metadata for users and package indexes.",
+   "change_type": "config",
+   "risky_areas": [
+    "Adding new classifiers to setup.py may affect package metadata and distribution; ensure syntax and supported Python versions are correct."
+   ]
+  },
+  "findings": [
+   {
+    "file": "setup.py",
+    "line": 17,
+    "severity": "low",
+    "title": "File opened without explicit close for requirements.txt",
+    "explanation": "The setup script opens 'requirements.txt' to read dependencies but does not close the file, causing a potential resource leak.",
+    "suggested_fix": "Wrap the file access in a context manager, e.g.,\nwith open('requirements.txt', 'r') as f:\n    install_requires = f.read().split('\\n')",
+    "confidence": 0.95,
+    "id": "u1-error_handling-1",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [
+   {
+    "finding": {
+     "file": "setup.py",
+     "line": 13,
+     "severity": "low",
+     "title": "File opened without explicit close",
+     "explanation": "The code opens 'README.md' using open() and reads its content, but never closes the file handle. This can lead to a resource leak, especially on platforms with limited file descriptors.",
+     "suggested_fix": "Use a context manager to ensure the file is closed, e.g.,\nlong_description = open('README.md', 'r').read()\n# replace with\nwith open('README.md', 'r') as f:\n    long_description = f.read()",
+     "confidence": 0.95,
+     "id": "u1-error_handling-0",
+     "category": "error_handling",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "invalid_location"
+   },
+   {
+    "finding": {
+     "file": "setup.py",
+     "line": 18,
+     "severity": "low",
+     "title": "File opened without explicit close for test_requirements.txt",
+     "explanation": "The script opens 'test_requirements.txt' without closing it, which may leak file descriptors.",
+     "suggested_fix": "Use a context manager, e.g.,\nwith open('test_requirements.txt', 'r') as f:\n    tests_require = f.read().split('\\n')",
+     "confidence": 0.95,
+     "id": "u1-error_handling-2",
+     "category": "error_handling",
+     "unit_id": "u1",
+     "source": "llm"
+    },
+    "reason": "duplicate"
+   }
+  ],
+  "raw_findings": [
+   {
+    "file": "setup.py",
+    "line": 13,
+    "severity": "low",
+    "title": "File opened without explicit close",
+    "explanation": "The code opens 'README.md' using open() and reads its content, but never closes the file handle. This can lead to a resource leak, especially on platforms with limited file descriptors.",
+    "suggested_fix": "Use a context manager to ensure the file is closed, e.g.,\nlong_description = open('README.md', 'r').read()\n# replace with\nwith open('README.md', 'r') as f:\n    long_description = f.read()",
+    "confidence": 0.95,
+    "id": "u1-error_handling-0",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "setup.py",
+    "line": 17,
+    "severity": "low",
+    "title": "File opened without explicit close for requirements.txt",
+    "explanation": "The setup script opens 'requirements.txt' to read dependencies but does not close the file, causing a potential resource leak.",
+    "suggested_fix": "Wrap the file access in a context manager, e.g.,\nwith open('requirements.txt', 'r') as f:\n    install_requires = f.read().split('\\n')",
+    "confidence": 0.95,
+    "id": "u1-error_handling-1",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   },
+   {
+    "file": "setup.py",
+    "line": 18,
+    "severity": "low",
+    "title": "File opened without explicit close for test_requirements.txt",
+    "explanation": "The script opens 'test_requirements.txt' without closing it, which may leak file descriptors.",
+    "suggested_fix": "Use a context manager, e.g.,\nwith open('test_requirements.txt', 'r') as f:\n    tests_require = f.read().split('\\n')",
+    "confidence": 0.95,
+    "id": "u1-error_handling-2",
+    "category": "error_handling",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 937,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 851,
+     "output_tokens": 176,
+     "cost_usd": 0.00023325
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59840,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5159,
+     "output_tokens": 694,
+     "cost_usd": 0.00119025
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6010,
+   "output_tokens": 870,
+   "cost_usd": 0.0014234999999999999
+  },
+  "cost_inr": 0.1267,
+  "duration_ms": 60778,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.92,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "case_id": "clean-spacy-6a06a3fa6a",
+ "variant": "multi",
+ "model": "groq:openai/gpt-oss-120b",
+ "result": {
+  "run_id": "b073d9ff6832",
+  "model": "groq:openai/gpt-oss-120b",
+  "served_models": [
+   "openai/gpt-oss-120b"
+  ],
+  "intent": {
+   "summary": "The update expands the Hindi stop word list by adding several new entries (e.g., \"\u0905\u0917\u0930\", \"\u092e\u0948\u0902\", \"\u092e\u0941\u091d\u0915\u094b\", \"\u092e\u0947\u0930\u093e\", \"\u0939\u0942\u0901\"). It also amends the source citation comment to include an additional data source. These changes aim to improve stop word coverage for Hindi language processing.",
+   "change_type": "feature",
+   "risky_areas": [
+    "Added new stop words to the Hindi stop word list \u2013 ensure they are correctly encoded (UTF-8) and do not introduce unintended token filtering.",
+    "Modified source comment line \u2013 verify that the additional URL does not affect any tooling that parses comments."
+   ]
+  },
+  "findings": [
+   {
+    "file": "spacy/lang/hi/stop_words.py",
+    "line": 22,
+    "severity": "low",
+    "title": "New Hindi stop words are not covered by tests",
+    "explanation": "The diff adds several new stop words (e.g., \"\u0905\u0917\u0930\", \"\u092e\u0948\u0902\", \"\u092e\u0941\u091d\u0915\u094b\", \"\u092e\u0947\u0930\u093e\", \"\u0939\u0942\u0901\") to the Hindi STOP_WORDS set, but there are no corresponding tests in this diff to verify that these words are correctly recognized as stop words. Without tests, regressions could go unnoticed.",
+    "suggested_fix": "Add unit tests that load the Hindi language model and assert that each newly added word is present in nlp.Defaults.stop_words and is filtered out by the tokenizer's stop word handling.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "dropped": [],
+  "raw_findings": [
+   {
+    "file": "spacy/lang/hi/stop_words.py",
+    "line": 22,
+    "severity": "low",
+    "title": "New Hindi stop words are not covered by tests",
+    "explanation": "The diff adds several new stop words (e.g., \"\u0905\u0917\u0930\", \"\u092e\u0948\u0902\", \"\u092e\u0941\u091d\u0915\u094b\", \"\u092e\u0947\u0930\u093e\", \"\u0939\u0942\u0901\") to the Hindi STOP_WORDS set, but there are no corresponding tests in this diff to verify that these words are correctly recognized as stop words. Without tests, regressions could go unnoticed.",
+    "suggested_fix": "Add unit tests that load the Hindi language model and assert that each newly added word is present in nlp.Defaults.stop_words and is filtered out by the tokenizer's stop word handling.",
+    "confidence": 0.95,
+    "id": "u1-test_coverage-0",
+    "category": "test_coverage",
+    "unit_id": "u1",
+    "source": "llm"
+   }
+  ],
+  "coverage": {
+   "complete": true,
+   "units_total": 1,
+   "passes_total": 4,
+   "passes_ok": 4,
+   "skipped_files": [],
+   "failures": [],
+   "intent_from_partial_diff": false,
+   "injection_suspected": false
+  },
+  "stages": [
+   {
+    "name": "plan",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "guard",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   },
+   {
+    "name": "understand",
+    "status": "ok",
+    "duration_ms": 813,
+    "usage": {
+     "calls": 1,
+     "input_tokens": 967,
+     "output_tokens": 213,
+     "cost_usd": 0.00027285
+    }
+   },
+   {
+    "name": "specialists",
+    "status": "ok",
+    "duration_ms": 59956,
+    "usage": {
+     "calls": 4,
+     "input_tokens": 5783,
+     "output_tokens": 442,
+     "cost_usd": 0.00113265
+    }
+   },
+   {
+    "name": "aggregate",
+    "status": "ok",
+    "duration_ms": 0,
+    "usage": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0
+    }
+   }
+  ],
+  "usage": {
+   "calls": 5,
+   "input_tokens": 6750,
+   "output_tokens": 655,
+   "cost_usd": 0.0014055
+  },
+  "cost_inr": 0.1251,
+  "duration_ms": 60770,
+  "llm_attempts": 5,
+  "llm_reasks": 0,
+  "pacing_wait_s": 58.89,
+  "settings": {
+   "mode": "multi",
+   "unit_token_budget": 3000,
+   "context_lines": 5,
+   "understand_token_budget": 6000,
+   "confidence_threshold": 0.6,
+   "max_comments": 15,
+   "max_concurrency": 2,
+   "understand_max_output_tokens": 1500,
+   "specialist_max_output_tokens": 3000,
+   "max_units": 40,
+   "call_timeout_s": 90.0,
+   "run_deadline_s": 900.0,
+   "max_reasks": 1,
+   "max_attempts": 4
+  }
+ }
+}
