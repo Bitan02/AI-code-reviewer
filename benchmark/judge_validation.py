@@ -40,8 +40,11 @@ def make_sheet() -> None:
     no = [r for r in rows if not r["matches"]]
     rng.shuffle(yes)
     rng.shuffle(no)
-    k_yes = min(N_EACH, len(yes))
-    k_no = min(20 - k_yes, len(no))
+    # Balanced where possible; if one side has fewer than 10, top up from the other to 20.
+    k_no = min(N_EACH, len(no))
+    k_yes = min(2 * N_EACH - k_no, len(yes))
+    if k_yes + k_no < 2 * N_EACH:
+        k_no = min(2 * N_EACH - k_yes, len(no))
     sample = yes[:k_yes] + no[:k_no]
     rng.shuffle(sample)  # don't let order reveal the verdict
 
