@@ -15,7 +15,7 @@ bug-free changes, cost and latency, all reproducible from scripts in this repo.
 ## Results
 
 <!-- results:start -->
-_Benchmark in progress: 42/160 reviews done (80 cases x 2 variants). Numbers appear here automatically when it is final._
+_Benchmark in progress: 65/160 reviews done (80 cases x 2 variants). Numbers appear here automatically when it is final._
 <!-- results:end -->
 
 **What the numbers mean.** 40 real bugs from open-source Python projects (indexed by
@@ -111,6 +111,7 @@ per-review cost in the results table is measured, not estimated.
 ## Docs
 
 - [DECISIONS.md](DECISIONS.md): every technical choice, with options and trade-offs
+- [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md): why the reviewer misses bugs, with concrete cases
 - [docs/FAILURE_HANDLING.md](docs/FAILURE_HANDLING.md): failure modes → behaviour → test
 - [docs/WHAT_BROKE.md](docs/WHAT_BROKE.md): real problems hit while building this
 - [docs/DEPLOY.md](docs/DEPLOY.md): Action and App setup

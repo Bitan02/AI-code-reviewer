@@ -1,0 +1,11 @@
+{
+  "variant": "multi/t=0.6",
+  "misses": 4,
+  "by_type": {
+    "wrong_reason": 4
+  },
+  "misses_with_a_dropped_comment_near_the_fix": [
+    "bug-luigi-24",
+    "bug-luigi-25"
+  ]
+}

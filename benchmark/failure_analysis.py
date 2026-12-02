@@ -46,6 +46,9 @@ def main() -> int:
             verdicts[row["key"]] = row
 
     kinds: Counter[str] = Counter()
+    # Misses where the model *did* write another comment near the fix that aggregation
+    # dropped (usually as a duplicate of a higher-confidence comment on the same line).
+    dropped_near: list[str] = []
     sheet = ["# Failure worksheet (generated, not committed)", ""]
     for o in per_case:
         if o["kind"] != "bug" or o["caught"]:
@@ -68,6 +71,9 @@ def main() -> int:
         if kind != "wrong_reason" and near_raw:
             kind = "filtered"
         kinds[kind] += 1
+        kept_keys = {finding_key(case.id, f) for f in kept}
+        if any(finding_key(case.id, f) not in kept_keys for f in near_raw):
+            dropped_near.append(case.id)
 
         def show(f: Finding, cid: str = case.id) -> str:
             v = verdicts.get(finding_key(cid, f))
@@ -88,7 +94,8 @@ def main() -> int:
                   ""]
 
     misses = sum(kinds.values())
-    out = {"variant": LABEL, "misses": misses, "by_type": dict(sorted(kinds.items()))}
+    out = {"variant": LABEL, "misses": misses, "by_type": dict(sorted(kinds.items())),
+           "misses_with_a_dropped_comment_near_the_fix": dropped_near}
     (RESULTS / "miss_breakdown.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     (DATA / "build" / "FAILURE_WORKSHEET.md").write_text("\n".join(sheet), encoding="utf-8")
     print(json.dumps(out, indent=2))

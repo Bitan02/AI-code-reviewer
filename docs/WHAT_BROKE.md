@@ -154,3 +154,20 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
      `status=complete|partial`; only complete reviews block a retry, and v1 markers are
      ignored (tests). This is exactly the kind of bug unit tests with a fake LLM missed:
      they never exercised "configuration missing in CI".
+
+- **2026-12-02 — The judge graded comments as "backwards" that were right.** Reading the
+  multi-stage misses for the failure analysis, almost every judge rejection said the
+  reviewer "describes the change in reverse". Cause: the judge prompt showed the developer's
+  fix (buggy → fixed) but never said the reviewer saw the *bug-introducing* PR, the fix
+  reversed. So a correct comment like "this PR removes the WebSocket route block, which
+  breaks nested routes" (bug-fastapi-15) contradicted a fix that *adds* that block.
+  **Fix:** judge prompt v2 states the direction explicitly; the human labelling sheet says
+  the same; every candidate was re-judged (₹2.22). v1 verdicts are kept in
+  `benchmark/results/judgments_v1.jsonl` and `benchmark/compare_judges.py` publishes the
+  difference (`judge_v1_vs_v2.json`): flips went only from "no" to "yes".
+  **Why this is not grade-shopping:** the change fixes missing *context* (a factual error
+  about the setup), not the grading criteria, which are unchanged; both versions are
+  published; and the 20 human labels are scored against both judges, so the humans, not
+  the author, decide which grader to trust. **Lesson:** read the judge's *reasons*, not
+  just its verdicts, before trusting a number. Even v2 still gets the direction wrong once
+  (bug-luigi-25, see docs/FAILURE_ANALYSIS.md).
