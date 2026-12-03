@@ -62,3 +62,34 @@ def test_cohen_kappa() -> None:
     assert jv.cohen_kappa(same, same) == 1.0
     # Agreement no better than chance -> kappa 0.
     assert abs(jv.cohen_kappa([True, True, False, False], [True, False, True, False])) < 1e-9
+
+
+def test_sheet_never_overwrites_filled_labels(tmp_path, monkeypatch) -> None:
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).parents[1] / "benchmark" / "judge_validation.py"
+    spec = importlib.util.spec_from_file_location("jv", path)
+    assert spec and spec.loader
+    jv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(jv)
+
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "judgments.jsonl").write_text(json.dumps({"key": "k", "matches": True}) + "\n",
+                                             encoding="utf-8")
+    labels = tmp_path / "judge_labels.csv"
+    filled = "item,key,case_id,label\n1,k,bug-x,yes\n"
+    labels.write_text(filled, encoding="utf-8")
+    sheet = tmp_path / "SHEET.md"
+    monkeypatch.setattr(jv, "RESULTS", results)
+    monkeypatch.setattr(jv, "LABELS", labels)
+    monkeypatch.setattr(jv, "SHEET", sheet)
+    monkeypatch.setattr(jv, "DATA", tmp_path / "missing")  # sheet would fail if it got that far
+    monkeypatch.setattr(jv, "ROOT", tmp_path)
+
+    jv.make_sheet()
+
+    assert labels.read_text(encoding="utf-8") == filled
+    assert not sheet.exists()

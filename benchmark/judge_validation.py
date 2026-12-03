@@ -34,6 +34,12 @@ def load_judgments() -> list[dict[str, object]]:
 
 
 def make_sheet() -> None:
+    if LABELS.exists():
+        with LABELS.open(encoding="utf-8") as fh:
+            if any((row.get("label") or "").strip() for row in csv.DictReader(fh)):
+                # Never wipe human work: run_until_done.py calls `sheet` on every run.
+                print(f"{LABELS} already has labels; not overwriting it or the sheet.")
+                return
     rows = load_judgments()
     rng = random.Random(SEED)
     yes = [r for r in rows if r["matches"]]
