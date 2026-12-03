@@ -167,8 +167,8 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   difference (`judge_v1_vs_v2.json`): flips went only from "no" to "yes".
   **Why this is not grade-shopping:** the change fixes missing *context* (a factual error
   about the setup), not the grading criteria, which are unchanged; both versions are
-  published; and the 20 human labels are scored against both judges, so the humans, not
-  the author, decide which grader to trust. **Lesson:** read the judge's *reasons*, not
+  published; and the 20 validation labels are scored against both judges. (Those labels
+  ended up written by an AI model, Claude Opus 5.5, not a human; see the next entry.) **Lesson:** read the judge's *reasons*, not
   just its verdicts, before trusting a number. Even v2 still gets the direction wrong once
   (bug-luigi-25, see docs/FAILURE_ANALYSIS.md).
 
@@ -186,3 +186,23 @@ Real notes, added as they happen. Format: date — symptom — root cause — fi
   `publish_results.py` now print the reviewer-model mix next to the numbers. **To get a
   clean ablation:** re-run `single` on Groq (`run.py --variant single --model
   groq:openai/gpt-oss-120b` after moving the Gemini results aside), about two free-tier days.
+
+## The judge's check ended up model-vs-model, not human-vs-model
+
+- **What happened:** the plan was 20 human labels. The author asked the coding assistant
+  (Claude Opus 5.5) to write them instead. A first attempt also found the label file empty
+  after labelling: `run_until_done.py` regenerates the sheet on every run and
+  `judge_validation.py sheet` overwrote the CSV unconditionally, so filled-in labels could be
+  wiped silently.
+- **Fix:** `sheet` refuses to overwrite a CSV that has any label (tested). `score` requires
+  `--labeler` (and `--ai-labeler` for a model) and writes both into
+  `judge_validation.json`, and `publish_results.py` prints who labelled, so the README can't
+  call model labels "human".
+- **Result** (`benchmark/results/judge_validation.json`): the v2 judge agrees with the
+  labels on 17/20. On the 14 items both judges saw, v1 agrees on 13 and v2 on 12; the one
+  difference is `bug-spacy-10`, where v2 says "match" and the labels say no. One item out
+  of 14 is noise, so this neither supports nor undermines the v2 change; the case for v2
+  rests on the direction error found in its reasons.
+- **Lesson:** a judge checked by another model inherits the shared blind spots of LLMs.
+  Twenty labels by a person remain the open item.
+

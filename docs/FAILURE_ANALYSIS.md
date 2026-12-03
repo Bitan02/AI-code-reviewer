@@ -76,7 +76,7 @@ new message is wrong for collections.
 **Why it matters:** the reviewer has no notion of *intent* for user-facing text. A change to
 a message looks like a deliberate edit, not a regression. The "understand" stage summarises
 what the PR does, but the bug here is precisely that the PR does something nobody intended.
-This one is arguably borderline as a "bug" at all, which is also why the judge needs human
+This one is arguably borderline as a "bug" at all, which is also why the judge needs independent
 validation.
 
 ---
@@ -94,7 +94,7 @@ reviewer saw the bug-*introducing* change (the fix reversed), and rejected corre
 like "this PR removes X" when the fix adds X back. That was found by reading these misses,
 fixed, and every finding re-judged; both versions are published
 ([`judge_v1_vs_v2.json`](../benchmark/results/judge_v1_vs_v2.json), WHAT_BROKE). This case
-shows why the human-labelled validation set, not the judge, is the final word.
+shows why the judge needs an independent check, ideally human labels.
 
 ## What this suggests, in order of value
 1. **Fix same-line conflict resolution** (cause 1): cheap, and the comment that names the

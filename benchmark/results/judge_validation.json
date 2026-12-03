@@ -1,0 +1,23 @@
+{
+  "labeler": "Claude Opus 5.5",
+  "labeler_is_human": false,
+  "n": 20,
+  "agreement": 0.85,
+  "cohen_kappa": 0.6939,
+  "confusion": {
+    "judge_yes_label_yes": 10,
+    "judge_no_label_no": 7,
+    "judge_yes_label_no": 2,
+    "judge_no_label_yes": 1
+  },
+  "disagreements": [
+    "67c32dbc0d944145",
+    "b35b1e6c7ab793b0",
+    "477d77454cee543f"
+  ],
+  "judge_v1_on_same_items": {
+    "n": 14,
+    "agreement": 0.9286,
+    "cohen_kappa": 0.8571
+  }
+}
