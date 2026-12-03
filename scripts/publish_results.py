@@ -76,8 +76,13 @@ def final_status(summary: dict[str, Any] | None, total: int) -> tuple[bool, str]
 def judge_line(jv: dict[str, Any] | None) -> str:
     if jv is None:
         return "Judge validation: not done yet (needs 20 human labels)."
-    return (f"Judge validated against {jv['n']} human-labelled findings: "
-            f"{jv['agreement']:.0%} agreement, Cohen's kappa {jv['cohen_kappa']:.2f}.")
+    who = jv.get("labeler", "a human")
+    human = jv.get("labeler_is_human", True)
+    by = f"by hand ({who})" if human else f"by {who} (an AI model, not a human)"
+    note = "" if human else (" This compares the judge with a second model, not with "
+                             "people; human labels are still to do.")
+    return (f"Judge checked against {jv['n']} findings labelled {by}: "
+            f"{jv['agreement']:.0%} agreement, Cohen's kappa {jv['cohen_kappa']:.2f}.{note}")
 
 
 def models_line(summary: dict[str, Any]) -> str:

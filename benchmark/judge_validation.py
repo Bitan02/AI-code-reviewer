@@ -2,7 +2,11 @@
 
     uv run python -I benchmark/judge_validation.py sheet   # make the labeling sheet
     (fill in benchmark/labels/judge_labels.csv: yes / no per row)
-    uv run python -I benchmark/judge_validation.py score   # agreement + Cohen's kappa
+    uv run python -I benchmark/judge_validation.py score --labeler "Your Name"
+    uv run python -I benchmark/judge_validation.py score --labeler "Model X" --ai-labeler
+
+`--labeler` is required and is published with the result, so the README can never call
+labels "human" when a model wrote them.
 
 The sheet hides the judge's verdict, so the human labels independently. The sample is
 balanced (up to 10 judged "match" + 10 judged "no match"), otherwise a judge that always says
@@ -108,7 +112,7 @@ def agreement_with(human: list[bool], judge: list[bool]) -> dict[str, float]:
             "cohen_kappa": round(cohen_kappa(human, judge), 4)}
 
 
-def score() -> int:
+def score(labeler: str, ai_labeler: bool) -> int:
     verdicts = {str(r["key"]): bool(r["matches"]) for r in load_judgments()}
     v1_path = RESULTS / "judgments_v1.jsonl"
     v1 = ({json.loads(x)["key"]: bool(json.loads(x)["matches"])
@@ -128,11 +132,13 @@ def score() -> int:
     fp = sum(j and not h for h, j in zip(human, judge, strict=True))
     fn = sum(h and not j for h, j in zip(human, judge, strict=True))
     out = {
+        "labeler": labeler,
+        "labeler_is_human": not ai_labeler,
         "n": len(labeled),
         "agreement": round((tp + tn) / len(labeled), 4),
         "cohen_kappa": round(cohen_kappa(human, judge), 4),
-        "confusion": {"judge_yes_human_yes": tp, "judge_no_human_no": tn,
-                      "judge_yes_human_no": fp, "judge_no_human_yes": fn},
+        "confusion": {"judge_yes_label_yes": tp, "judge_no_label_no": tn,
+                      "judge_yes_label_no": fp, "judge_no_label_yes": fn},
         "disagreements": [r["key"] for r, h, j in zip(labeled, human, judge, strict=True)
                           if h != j],
     }
@@ -155,6 +161,13 @@ if __name__ == "__main__":
     if cmd == "sheet":
         make_sheet()
     elif cmd == "score":
-        raise SystemExit(score())
+        import argparse
+
+        ap = argparse.ArgumentParser(prog="judge_validation.py score")
+        ap.add_argument("--labeler", required=True, help="who wrote the labels")
+        ap.add_argument("--ai-labeler", action="store_true",
+                        help="the labels were written by an AI model, not a human")
+        a = ap.parse_args(sys.argv[2:])
+        raise SystemExit(score(a.labeler, a.ai_labeler))
     else:
         print(__doc__)
